@@ -1,0 +1,24 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# SQLite databases
+*.sqlite3
+*.sqlite3-journal
+*.db
+
+# Uploaded media (project root only)
+/media/
+
+# Output of collectstatic (project root only)
+/staticfiles/
