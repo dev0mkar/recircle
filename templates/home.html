@@ -1,0 +1,378 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | ReCircle{% endblock %}
+
+{% block content %}
+
+    <!-- ========== HERO SECTION ========== -->
+    <section class="rc-hero" aria-labelledby="rc-hero-title">
+        <div class="container">
+            <div class="row align-items-center gy-5">
+
+                <!-- Left: text content -->
+                <div class="col-lg-7">
+                    <p class="rc-eyebrow">
+                        <span class="rc-eyebrow-dot" aria-hidden="true"></span>
+                        Made for students
+                    </p>
+
+                    <h1 id="rc-hero-title" class="rc-hero-title">
+                        Good things deserve a <span class="rc-highlight">second life.</span>
+                    </h1>
+
+                    <p class="rc-hero-text">
+                        From your unused books to someone's next big idea.
+                        Share what you have, find what you need.
+                    </p>
+
+                    <div class="d-flex flex-column flex-sm-row gap-3">
+                        <!-- PLACEHOLDER: Explore page abhi bana nahi hai -->
+                        <a class="btn btn-primary rc-btn" href="#" data-placeholder="explore">
+                            Explore items
+                            <svg class="rc-btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                 viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M3 8h10M9 4l4 4-4 4"/>
+                            </svg>
+                        </a>
+                        <a class="btn btn-outline-secondary rc-btn-outline" href="#how-it-works">
+                            How it works
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right: illustration -->
+                <div class="col-lg-5">
+                    <div class="rc-hero-art">
+                        <svg class="rc-hero-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"
+                             role="img" aria-labelledby="rc-art-title">
+                            <title id="rc-art-title">A book surrounded by circular arrows, showing items being reused</title>
+
+                            <!-- Soft peach background circle -->
+                            <circle cx="200" cy="200" r="175" fill="#FCE7D2"/>
+
+                            <!-- Circular arrows -->
+                            <g fill="none" stroke="#D9945B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M200 60 A140 140 0 0 1 340 200"/>
+                                <polyline points="328,186 340,200 352,186"/>
+                                <path d="M200 340 A140 140 0 0 1 60 200"/>
+                                <polyline points="48,214 60,200 72,214"/>
+                            </g>
+
+                            <!-- Slightly tilted book -->
+                            <g transform="rotate(-8 200 200)">
+                                <!-- Pages (peeking behind the cover) -->
+                                <rect x="156" y="136" width="108" height="140" rx="8"
+                                      fill="#FFFDFA" stroke="#E7D5C3" stroke-width="3"/>
+                                <!-- Cover -->
+                                <rect x="144" y="126" width="108" height="140" rx="8" fill="#F3B77C"/>
+                                <!-- Spine -->
+                                <rect x="144" y="126" width="18" height="140" rx="6" fill="#D9945B"/>
+                                <!-- Title lines on cover -->
+                                <rect x="178" y="158" width="58" height="8" rx="4" fill="#FFFDFA"/>
+                                <rect x="178" y="174" width="38" height="8" rx="4" fill="#FFFDFA"/>
+                                <!-- Small circle mark on cover -->
+                                <circle cx="207" cy="228" r="14" fill="none" stroke="#302820" stroke-width="3"/>
+                            </g>
+                        </svg>
+
+                        <!-- Floating labels -->
+                        <span class="rc-float-label rc-float-label--top">
+                            <span class="rc-eyebrow-dot" aria-hidden="true"></span>Share more
+                        </span>
+                        <span class="rc-float-label rc-float-label--bottom">
+                            <span class="rc-eyebrow-dot" aria-hidden="true"></span>Waste less
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== BENEFITS STRIP ========== -->
+    <section class="rc-benefits" aria-label="Why ReCircle">
+        <div class="container">
+            <ul class="rc-benefits-list list-unstyled">
+                <li class="rc-benefit">
+                    <span class="rc-benefit-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <circle cx="9" cy="8" r="3"/>
+                            <path d="M3 19c0-3.3 2.7-5 6-5s6 1.7 6 5"/>
+                            <circle cx="17" cy="9" r="2.5"/>
+                            <path d="M16 14.2c2.8.3 5 1.8 5 4.8"/>
+                        </svg>
+                    </span>
+                    Student community
+                </li>
+                <li class="rc-benefit">
+                    <span class="rc-benefit-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/>
+                            <path d="M5 19l8-8"/>
+                        </svg>
+                    </span>
+                    Zero waste mindset
+                </li>
+                <li class="rc-benefit">
+                    <span class="rc-benefit-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <path d="M4 12a8 8 0 0 1 14-5.3"/>
+                            <path d="M18 3v4h-4"/>
+                            <path d="M20 12a8 8 0 0 1-14 5.3"/>
+                            <path d="M6 21v-4h4"/>
+                        </svg>
+                    </span>
+                    Resource sharing
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ========== SHARING CARDS SECTION ========== -->
+    <section class="rc-share" aria-labelledby="rc-share-title">
+        <div class="container">
+
+            <!-- Section heading -->
+            <div class="rc-section-head rc-section-head--center">
+                <p class="rc-eyebrow">
+                    <span class="rc-eyebrow-dot" aria-hidden="true"></span>
+                    One community. Three ways to share.
+                </p>
+                <h2 id="rc-share-title" class="rc-section-title">Make sharing a habit.</h2>
+                <p class="rc-section-text">
+                    Give your unused educational resources a meaningful purpose.
+                </p>
+            </div>
+
+            <!-- Cards -->
+            <div class="row g-4">
+
+                <!-- Card 01: Donate -->
+                <div class="col-12 col-md-4">
+                    <article class="rc-share-card h-100">
+                        <div class="rc-share-card-top">
+                            <span class="rc-share-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                    <path d="M12 11.5s-4-2.3-4-5a2.1 2.1 0 0 1 4-1 2.1 2.1 0 0 1 4 1c0 2.7-4 5-4 5z"/>
+                                    <path d="M2 15h3l4 4h8a1.5 1.5 0 0 0 0-3h-5"/>
+                                    <path d="M5 15l2.5-2h4.5a1.5 1.5 0 0 1 0 3h-2"/>
+                                </svg>
+                            </span>
+                            <span class="rc-share-num">01</span>
+                        </div>
+                        <h3 class="rc-share-title">Donate</h3>
+                        <p class="rc-share-text">Give what you no longer need to someone who does.</p>
+                        <span class="rc-share-arrow" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="none"
+                                 stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <path d="M4 12L12 4M6 4h6v6"/>
+                            </svg>
+                        </span>
+                    </article>
+                </div>
+
+                <!-- Card 02: Exchange (peach background) -->
+                <div class="col-12 col-md-4">
+                    <article class="rc-share-card rc-share-card--peach h-100">
+                        <div class="rc-share-card-top">
+                            <span class="rc-share-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                    <path d="M4 8h14"/>
+                                    <path d="M14 4l4 4-4 4"/>
+                                    <path d="M20 16H6"/>
+                                    <path d="M10 12l-4 4 4 4"/>
+                                </svg>
+                            </span>
+                            <span class="rc-share-num">02</span>
+                        </div>
+                        <h3 class="rc-share-title">Exchange</h3>
+                        <p class="rc-share-text">Swap your unused items for something useful.</p>
+                        <span class="rc-share-arrow" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="none"
+                                 stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <path d="M4 12L12 4M6 4h6v6"/>
+                            </svg>
+                        </span>
+                    </article>
+                </div>
+
+                <!-- Card 03: Lend -->
+                <div class="col-12 col-md-4">
+                    <article class="rc-share-card h-100">
+                        <div class="rc-share-card-top">
+                            <span class="rc-share-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                    <path d="M4 19.5V5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5z"/>
+                                    <path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19"/>
+                                    <path d="M8 8h7"/>
+                                </svg>
+                            </span>
+                            <span class="rc-share-num">03</span>
+                        </div>
+                        <h3 class="rc-share-title">Lend</h3>
+                        <p class="rc-share-text">Share today. Get it back when you need it.</p>
+                        <span class="rc-share-arrow" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="none"
+                                 stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <path d="M4 12L12 4M6 4h6v6"/>
+                            </svg>
+                        </span>
+                    </article>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== HOW IT WORKS SECTION ========== -->
+    <section id="how-it-works" class="rc-steps" aria-labelledby="rc-steps-title">
+        <div class="container">
+
+            <!-- Centered section heading -->
+            <div class="rc-section-head rc-section-head--center">
+                <p class="rc-eyebrow">
+                    <span class="rc-eyebrow-dot" aria-hidden="true"></span>
+                    Simple by design
+                </p>
+                <h2 id="rc-steps-title" class="rc-section-title">Sharing made effortless.</h2>
+                <p class="rc-section-text">Three simple steps to make a difference.</p>
+            </div>
+
+            <!-- Steps (ordered list, kyunki order matter karta hai) -->
+            <ol class="row gy-5 list-unstyled mb-0 rc-steps-list">
+
+                <!-- Step 01 -->
+                <li class="col-12 col-md-4 rc-step">
+                    <span class="rc-step-num" aria-hidden="true">01</span>
+                    <h3 class="rc-step-title">
+                        <svg class="rc-step-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <circle cx="9" cy="8" r="3.5"/>
+                            <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/>
+                            <path d="M19 8v6M16 11h6"/>
+                        </svg>
+                        Join the circle
+                    </h3>
+                    <p class="rc-step-text">Create your student account and become part of the community.</p>
+                </li>
+
+                <!-- Step 02 -->
+                <li class="col-12 col-md-4 rc-step">
+                    <span class="rc-step-num" aria-hidden="true">02</span>
+                    <h3 class="rc-step-title">
+                        <svg class="rc-step-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <circle cx="11" cy="11" r="6"/>
+                            <path d="M20 20l-4.5-4.5"/>
+                        </svg>
+                        Find or share
+                    </h3>
+                    <p class="rc-step-text">Explore available resources or list something you no longer need.</p>
+                </li>
+
+                <!-- Step 03 -->
+                <li class="col-12 col-md-4 rc-step">
+                    <span class="rc-step-num" aria-hidden="true">03</span>
+                    <h3 class="rc-step-title">
+                        <svg class="rc-step-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/>
+                            <path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>
+                        </svg>
+                        Connect
+                    </h3>
+                    <p class="rc-step-text">Send a request, connect with students and start sharing.</p>
+                </li>
+
+            </ol>
+        </div>
+    </section>
+
+    <!-- ========== COMMUNITY CTA SECTION ========== -->
+    <section class="rc-cta-section" aria-labelledby="rc-cta-title">
+        <div class="container">
+            <div class="rc-cta">
+                <div class="row align-items-center gy-5">
+
+                    <!-- Left: text + button -->
+                    <div class="col-lg-7">
+                        <p class="rc-eyebrow">
+                            <span class="rc-eyebrow-dot" aria-hidden="true"></span>
+                            The ReCircle community
+                        </p>
+                        <h2 id="rc-cta-title" class="rc-section-title">
+                            Small actions. <span class="rc-mark">Meaningful impact.</span>
+                        </h2>
+                        <p class="rc-section-text rc-cta-text">
+                            One unused book can start someone's next chapter.
+                            Together, we can build a campus that shares more and wastes less.
+                        </p>
+
+                        <!-- PLACEHOLDER: Registration feature abhi bana nahi hai -->
+                        <a class="btn rc-btn rc-btn-dark" href="#" data-placeholder="register">
+                            Become a member
+                            <svg class="rc-btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                 viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M3 8h10M9 4l4 4-4 4"/>
+                            </svg>
+                        </a>
+
+                        <p class="rc-cta-note">Built for students. Powered by community.</p>
+                    </div>
+
+                    <!-- Right: illustration -->
+                    <div class="col-lg-5">
+                        <svg class="rc-cta-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"
+                             role="img" aria-labelledby="rc-cta-art-title">
+                            <title id="rc-cta-art-title">Concentric circles with circular arrows, a book, a heart and a leaf</title>
+
+                            <!-- Concentric circles -->
+                            <circle cx="160" cy="160" r="140" fill="#FFFDFA" stroke="#E7D5C3" stroke-width="2"/>
+                            <circle cx="160" cy="160" r="92" fill="#FCE7D2" stroke="#E7D5C3" stroke-width="2"/>
+                            <circle cx="160" cy="160" r="56" fill="#FFFDFA" stroke="#E7D5C3" stroke-width="2"/>
+
+                            <!-- Circular arrows -->
+                            <g fill="none" stroke="#D9945B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M160 48 A112 112 0 0 1 272 160"/>
+                                <polyline points="262,148 272,160 282,148"/>
+                                <path d="M160 272 A112 112 0 0 1 48 160"/>
+                                <polyline points="38,172 48,160 58,172"/>
+                            </g>
+
+                            <!-- Book (center) -->
+                            <g transform="rotate(-8 160 160)">
+                                <rect x="140" y="135" width="40" height="50" rx="5" fill="#F3B77C"/>
+                                <rect x="140" y="135" width="8" height="50" rx="3" fill="#D9945B"/>
+                                <rect x="154" y="147" width="18" height="4" rx="2" fill="#FFFDFA"/>
+                                <rect x="154" y="155" width="12" height="4" rx="2" fill="#FFFDFA"/>
+                            </g>
+
+                            <!-- Heart badge (top-left) -->
+                            <circle cx="81" cy="81" r="22" fill="#FFFDFA" stroke="#E7D5C3" stroke-width="2"/>
+                            <path transform="translate(69 68)" fill="#D9945B"
+                                  d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 7a3.8 3.8 0 0 1 7 3.5C19 15.6 12 20 12 20z"/>
+
+                            <!-- Leaf badge (bottom-right) -->
+                            <circle cx="239" cy="239" r="22" fill="#FFFDFA" stroke="#E7D5C3" stroke-width="2"/>
+                            <g transform="translate(227 227)" fill="none" stroke="#D9945B" stroke-width="2"
+                               stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/>
+                                <path d="M5 19l8-8"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

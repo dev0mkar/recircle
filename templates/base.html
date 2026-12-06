@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ReCircle{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg rc-navbar" aria-label="Main navigation">
+            <div class="container">
+
+                <!-- Brand: text-only logo -->
+                <a class="navbar-brand rc-brand" href="{% url 'core:home' %}">
+                    <span class="rc-brand-re">Re</span><span class="rc-brand-circle">Circle</span>
+                </a>
+
+                <!-- Hamburger button (sirf mobile/tablet par dikhega) -->
+                <button class="navbar-toggler rc-toggler" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#rcNavbarMenu"
+                        aria-controls="rcNavbarMenu" aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Collapsible menu -->
+                <div class="collapse navbar-collapse" id="rcNavbarMenu">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 rc-nav-list">
+                        <li class="nav-item">
+                            <a class="nav-link rc-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                               href="{% url 'core:home' %}"
+                               {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <!-- PLACEHOLDER: Explore page abhi bana nahi hai -->
+                            <a class="nav-link rc-nav-link" href="#" data-placeholder="explore">Explore</a>
+                        </li>
+                        <li class="nav-item">
+                            <!-- PLACEHOLDER: Login feature abhi bana nahi hai -->
+                            <a class="btn btn-outline-secondary rc-btn-outline mt-2 mt-lg-0" href="#" data-placeholder="login">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <!-- PLACEHOLDER: Registration feature abhi bana nahi hai -->
+                            <a class="btn btn-primary rc-btn mt-2 mt-lg-0" href="#" data-placeholder="register">
+                                Join the circle
+                                <svg class="rc-btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                     viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <path d="M3 8h10M9 4l4 4-4 4"/>
+                                </svg>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="rc-footer">
+        <div class="container">
+            <div class="row gy-4">
+
+                <!-- Column 1: brand -->
+                <div class="col-12 col-lg-6">
+                    <a class="rc-brand rc-footer-brand" href="{% url 'core:home' %}">
+                        <span class="rc-brand-re">Re</span><span class="rc-brand-circle">Circle</span>
+                    </a>
+                    <p class="rc-footer-tagline">Share More. Waste Less.</p>
+                    <p class="rc-footer-text">Giving educational resources a second life.</p>
+                </div>
+
+                <!-- Column 2: Platform -->
+                <nav class="col-6 col-lg-3" aria-labelledby="rc-footer-platform">
+                    <h2 id="rc-footer-platform" class="rc-footer-title">Platform</h2>
+                    <ul class="list-unstyled rc-footer-links">
+                        <li><a href="{% url 'core:home' %}">Home</a></li>
+                        <!-- PLACEHOLDER: Explore page abhi bana nahi hai -->
+                        <li><a href="#" data-placeholder="explore">Explore items</a></li>
+                        <li><a href="{% url 'core:home' %}#how-it-works">How it works</a></li>
+                    </ul>
+                </nav>
+
+                <!-- Column 3: Community -->
+                <nav class="col-6 col-lg-3" aria-labelledby="rc-footer-community">
+                    <h2 id="rc-footer-community" class="rc-footer-title">Community</h2>
+                    <ul class="list-unstyled rc-footer-links">
+                        <!-- PLACEHOLDER: Registration feature abhi bana nahi hai -->
+                        <li><a href="#" data-placeholder="register">Join ReCircle</a></li>
+                        <!-- PLACEHOLDER: Login feature abhi bana nahi hai -->
+                        <li><a href="#" data-placeholder="login">Login</a></li>
+                    </ul>
+                </nav>
+
+            </div>
+
+            <!-- Divider + bottom row -->
+            <div class="rc-footer-bottom">
+                <p class="mb-0">&copy; 2026 ReCircle.</p>
+                <p class="mb-0">Made for a better campus.</p>
+            </div>
+        </div>
+    </footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+</body>
+</html>
