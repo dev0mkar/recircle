@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% comment %}
+    Shared layout for authentication pages (login, register).
+    base.html ke Bootstrap/CSS imports reuse hote hain. Yahan sirf
+    auth.css juda hai, header chhota hai aur footer nahi hai.
+    Child pages {% block content %} aur {% block title %} bharte hain.
+{% endcomment %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block body_class %}rc-auth-body{% endblock %}
+
+{% block header %}
+    <header class="rc-auth-header">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="rc-brand" href="{% url 'core:home' %}">
+                <img class="rc-logo" src="{% static 'images/recircle-logo.webp' %}" alt="ReCircle home" width="140" height="40">
+            </a>
+            <a class="rc-auth-back" href="{% url 'core:home' %}">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M13 8H3M7 4L3 8l4 4"/>
+                </svg>
+                Back to home
+            </a>
+        </div>
+    </header>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/auth.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{# Register visual: backpack with independently floating college essentials (styles: static/css/auth.css) #}
+<svg class="rc-auth-art" viewBox="0 0 400 360" role="img"
+     aria-label="A college backpack with books, a calculator, headphones and stationery floating around it">
+
+    <!-- Ground -->
+    <ellipse cx="200" cy="300" rx="72" ry="8" class="rc-art-ground"/>
+
+    <!-- Backpack -->
+    <g>
+        <path d="M180 118v-8a20 20 0 0 1 40 0v8" class="rc-art-handle"/>
+        <rect x="128" y="186" width="16" height="64" rx="8" class="rc-art-accent"/>
+        <rect x="256" y="186" width="16" height="64" rx="8" class="rc-art-accent"/>
+        <path d="M140 168a60 52 0 0 1 120 0v104a20 20 0 0 1-20 20h-80a20 20 0 0 1-20-20z" class="rc-art-primary"/>
+        <path d="M158 178h84" class="rc-art-seam"/>
+        <rect x="160" y="216" width="80" height="56" rx="12" class="rc-art-accent"/>
+        <path d="M174 232h52" class="rc-art-seam"/>
+    </g>
+
+    <!-- Books (top-left) -->
+    <g class="rc-art-float rc-art-float--a">
+        <rect x="46" y="54" width="66" height="66" rx="14" class="rc-art-surface"/>
+        <svg x="62" y="70" width="34" height="34" viewBox="0 0 24 24" class="rc-art-icon">
+            <rect x="3.5" y="4" width="5" height="16" rx="1"/>
+            <rect x="9.5" y="6.5" width="4.5" height="13.5" rx="1"/>
+            <path d="M15.4 7.3l3-.8 2.9 13-3 .8z"/>
+            <path d="M3.5 8h5M9.5 10h4.5"/>
+        </svg>
+    </g>
+
+    <!-- Calculator (top-right) -->
+    <g class="rc-art-float rc-art-float--b">
+        <rect x="288" y="40" width="66" height="66" rx="14" class="rc-art-surface"/>
+        <svg x="304" y="56" width="34" height="34" viewBox="0 0 24 24" class="rc-art-icon">
+            <rect x="5" y="3" width="14" height="18" rx="2"/>
+            <rect x="8" y="6" width="8" height="3.5" rx="0.75"/>
+            <path class="rc-art-dots" d="M9 13h.01M12 13h.01M15 13h.01M9 17h.01M12 17h.01M15 17h.01"/>
+        </svg>
+    </g>
+
+    <!-- Headphones (bottom-left) -->
+    <g class="rc-art-float rc-art-float--c">
+        <rect x="34" y="226" width="66" height="66" rx="14" class="rc-art-surface"/>
+        <svg x="50" y="242" width="34" height="34" viewBox="0 0 24 24" class="rc-art-icon">
+            <path d="M4 15v-3a8 8 0 0 1 16 0v3"/>
+            <rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/>
+            <rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/>
+        </svg>
+    </g>
+
+    <!-- Stationery (bottom-right) -->
+    <g class="rc-art-float rc-art-float--d">
+        <rect x="300" y="214" width="66" height="66" rx="14" class="rc-art-surface"/>
+        <svg x="316" y="230" width="34" height="34" viewBox="0 0 24 24" class="rc-art-icon">
+            <path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/>
+            <path d="M13.5 6.5l4 4"/>
+            <path d="M14 20h6"/>
+        </svg>
+    </g>
+</svg>

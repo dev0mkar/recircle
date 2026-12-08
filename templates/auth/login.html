@@ -1,0 +1,62 @@
+{% extends 'auth/base_auth.html' %}
+
+{% block title %}Login | ReCircle{% endblock %}
+
+{% block content %}
+<section class="rc-auth" aria-labelledby="rc-login-title">
+    <div class="container">
+        <div class="row align-items-center justify-content-center gy-5">
+
+            <!-- Form -->
+            <div class="col-lg-5 col-xl-4">
+                <div class="rc-auth-form-wrap">
+                    <h1 id="rc-login-title" class="rc-auth-title">Login</h1>
+
+                    {% if notice %}
+                        <p class="rc-auth-notice" role="status">{{ notice }}</p>
+                    {% endif %}
+
+                    <form class="rc-auth-form" method="post" action="{% url 'core:login' %}">
+                        {% csrf_token %}
+
+                        <div class="rc-field">
+                            <label class="rc-label" for="login-identifier">Username or email</label>
+                            <div class="rc-input-wrap">
+                                {% include 'auth/_field_icon.html' with icon='user' %}
+                                <input class="form-control rc-input" type="text" id="login-identifier" name="identifier"
+                                       value="{{ identifier|default:'' }}" placeholder="name@college.edu"
+                                       autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                            </div>
+                        </div>
+
+                        <div class="rc-field">
+                            <label class="rc-label" for="login-password">Password</label>
+                            <div class="rc-input-wrap rc-password">
+                                {% include 'auth/_field_icon.html' with icon='lock' %}
+                                <input class="form-control rc-input" type="password" id="login-password" name="password"
+                                       placeholder="Your password" autocomplete="current-password" required>
+                                <button type="button" class="rc-password-toggle" data-rc-password-toggle
+                                        aria-controls="login-password" aria-pressed="false" aria-label="Show password">
+                                    {% include 'auth/_eye_icons.html' %}
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary rc-btn rc-auth-submit">Login</button>
+                    </form>
+
+                    <p class="rc-auth-switch"><a href="{% url 'core:register' %}">Create account</a></p>
+                </div>
+            </div>
+
+            <!-- Animated illustration -->
+            <div class="col-lg-6 offset-xl-1">
+                <div class="rc-auth-visual">
+                    {% include 'components/login_illustration.html' %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

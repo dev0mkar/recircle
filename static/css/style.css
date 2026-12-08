@@ -95,20 +95,24 @@ body {
     padding-bottom: 1rem;
 }
 
+/* Official logo (static/images/recircle-logo.webp, transparent) */
 .rc-brand {
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1;
-    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border-radius: 6px;
 }
 
-.rc-brand-re {
-    color: var(--color-text);
+.rc-logo {
+    display: block;
+    width: auto;
+    height: 40px;
 }
 
-.rc-brand-circle {
-    color: var(--color-primary-hover);
+@media (max-width: 575.98px) {
+    .rc-logo {
+        height: 34px;
+    }
 }
 
 .rc-nav-link {
@@ -204,21 +208,7 @@ body {
     margin-bottom: 2.25rem;
 }
 
-/* Illustration wrapper */
-.rc-hero-art {
-    position: relative;
-    max-width: 420px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.rc-hero-svg {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-/* Floating labels on the illustration */
+/* Floating labels (shared base, used by the sharing illustration) */
 .rc-float-label {
     position: absolute;
     display: inline-flex;
@@ -232,16 +222,6 @@ body {
     border: 1px solid var(--color-border);
     border-radius: 8px;
     white-space: nowrap;
-}
-
-.rc-float-label--top {
-    top: 14%;
-    left: 0;
-}
-
-.rc-float-label--bottom {
-    bottom: 14%;
-    right: 0;
 }
 
 /* =========================================================
@@ -637,4 +617,212 @@ body {
     border-top: 1px solid var(--color-border);
     font-size: 0.875rem;
     color: var(--color-text-secondary);
+}
+
+/* =========================================================
+   SHARING ILLUSTRATION COMPONENT (orbit)
+   templates/components/sharing_illustration.html
+   Sab selectors .rc-orbit ke andar scoped hain.
+   ========================================================= */
+
+.rc-orbit {
+    width: 100%;
+    max-width: var(--rc-orbit-size, 440px);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Square stage: size kabhi nahi badalta, isliye layout shift nahi hota */
+.rc-orbit-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+}
+
+.rc-orbit-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.rc-orbit-bg-fill {
+    fill: var(--color-peach);
+}
+
+.rc-orbit-path {
+    fill: none;
+    stroke: var(--color-primary-hover);
+    stroke-opacity: 0.45;
+    stroke-width: 0.35;
+    stroke-dasharray: 1 1.6;
+}
+
+/* Center sharing symbol */
+.rc-orbit-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+}
+
+.rc-orbit-core {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    color: var(--color-primary-hover);
+    animation: rc-orbit-breathe 2s ease-in-out 2 alternate both;
+}
+
+.rc-orbit-core svg {
+    width: 62%;
+    height: 62%;
+}
+
+.rc-orbit-core-dot {
+    fill: var(--color-primary);
+}
+
+/* Rotating ring: stage ko poora dhakta hai, center = stage ka center */
+.rc-orbit-ring {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    animation: rc-orbit-settle 4.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Har item ki jagah --x / --y se (HTML mein set) */
+.rc-orbit-item {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 16%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+}
+
+/* Ulta ghoomta hai, taaki icon hamesha seedha (upright) rahe */
+.rc-orbit-counter {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: rc-orbit-settle-reverse 4.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.rc-orbit-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.rc-orbit-tile svg {
+    width: 52%;
+    height: 52%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.rc-orbit-tile .rc-orbit-dots {
+    stroke-width: 2.2;
+}
+
+/* Item hover */
+.rc-orbit-tile:hover {
+    transform: scale(1.08);
+    border-color: var(--color-primary-hover);
+    color: var(--color-primary-hover);
+}
+
+/* Floating labels: corners mein, jahan orbit nahi pahunchta */
+.rc-orbit-label {
+    z-index: 2;
+    animation: rc-orbit-float 2.1s ease-in-out 2 alternate both;
+}
+
+.rc-orbit-label--donate {
+    top: 3%;
+    left: 0;
+}
+
+.rc-orbit-label--exchange {
+    top: 3%;
+    right: 0;
+    animation-delay: 0.2s;
+}
+
+.rc-orbit-label--lend {
+    bottom: 3%;
+    left: 0;
+    animation-delay: 0.4s;
+}
+
+/* Ring 120deg (do item-slot) peeche se aakar apni jagah par ruk jaati hai;
+   counter utna hi ulta ghoomta hai, isliye icons seedhe rehte hain. */
+@keyframes rc-orbit-settle {
+    from { transform: rotate(-120deg); }
+    to   { transform: rotate(0deg); }
+}
+
+@keyframes rc-orbit-settle-reverse {
+    from { transform: rotate(120deg); }
+    to   { transform: rotate(0deg); }
+}
+
+@keyframes rc-orbit-breathe {
+    from { transform: scale(1); }
+    to   { transform: scale(1.05); }
+}
+
+@keyframes rc-orbit-float {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-6px); }
+}
+
+/* Chhoti screen par labels thode chhote */
+@media (max-width: 575.98px) {
+    .rc-orbit-label {
+        padding: 0.375rem 0.625rem;
+        font-size: 0.75rem;
+    }
+
+    .rc-orbit-tile {
+        border-radius: 10px;
+    }
+}
+
+/* Reduced motion: sab animation band, illustration static dikhega */
+@media (prefers-reduced-motion: reduce) {
+    .rc-orbit-ring,
+    .rc-orbit-counter,
+    .rc-orbit-core,
+    .rc-orbit-label {
+        animation: none;
+    }
+
+    .rc-orbit-tile {
+        transition: none;
+    }
+
+    .rc-orbit-tile:hover {
+        transform: none;
+    }
 }

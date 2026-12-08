@@ -1,0 +1,29 @@
+{# Login visual: two students connected through a shared book (styles: static/css/auth.css) #}
+<svg class="rc-auth-art" viewBox="0 0 400 320" role="img" aria-label="Two students connected through a shared book">
+    <!-- Dashed connecting paths -->
+    <g fill="none" stroke-linecap="round">
+        <path class="rc-connect-dash" d="M114 176 C126 140 140 122 162 114"/>
+        <path class="rc-connect-dash" d="M238 114 C260 122 274 140 286 176"/>
+    </g>
+
+    <!-- Student 1 -->
+    <g>
+        <circle cx="80" cy="220" r="54" class="rc-art-surface"/>
+        <circle cx="80" cy="204" r="15" class="rc-art-accent"/>
+        <path d="M52 252a28 25 0 0 1 56 0z" class="rc-art-primary"/>
+    </g>
+
+    <!-- Student 2 -->
+    <g>
+        <circle cx="320" cy="220" r="54" class="rc-art-surface"/>
+        <circle cx="320" cy="204" r="15" class="rc-art-brown"/>
+        <path d="M292 252a28 25 0 0 1 56 0z" class="rc-art-accent"/>
+    </g>
+
+    <!-- Shared resource (floating) -->
+    <g class="rc-art-float">
+        <rect x="164" y="74" width="72" height="72" rx="16" class="rc-art-surface"/>
+        <path d="M182 96c6-3 12-3 18 1v27c-6-4-12-4-18-1z" class="rc-art-page"/>
+        <path d="M218 96c-6-3-12-3-18 1v27c6-4 12-4 18-1z" class="rc-art-page"/>
+    </g>
+</svg>
