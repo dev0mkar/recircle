@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Access denied | ReCircle{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="container rc-error" aria-labelledby="error-title">
+    <p class="rc-error-code">Error 403</p>
+    <h1 id="error-title" class="rc-page-title">You don't have access to this page</h1>
+    <p class="rc-dash-lead mb-4">This page is only available to the people it belongs to, or to administrators.</p>
+    <a class="btn btn-primary rc-btn" href="{% if request.current_user %}{% url 'core:dashboard' %}{% else %}{% url 'core:home' %}{% endif %}">{% if request.current_user %}Go to dashboard{% else %}Go to home{% endif %}</a>
+</section>
+{% endblock %}

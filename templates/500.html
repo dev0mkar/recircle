@@ -1,0 +1,24 @@
+{% load static %}<!DOCTYPE html>
+{% comment %}
+    500 page jaan-boojh kar standalone hai: server error ke time database ya
+    context processors bhi fail ho sakte hain, isliye ye base.html,
+    request ya current_user par depend nahi karta.
+{% endcomment %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Something went wrong | ReCircle</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+    <main class="rc-error" style="padding: 5rem 1rem; text-align: center;">
+        <img src="{% static 'images/recircle-logo.webp' %}" alt="ReCircle" width="140" height="40" style="height: 40px; width: auto; margin-bottom: 2rem;">
+        <p class="rc-error-code">Error 500</p>
+        <h1 class="rc-page-title">Something went wrong on our side</h1>
+        <p class="rc-dash-lead" style="margin-bottom: 1.5rem;">Please try again in a moment. If it keeps happening, contact the ReCircle administrator.</p>
+        <a class="rc-btn btn btn-primary" href="/">Go to home</a>
+    </main>
+</body>
+</html>

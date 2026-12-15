@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Page not found | ReCircle{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="container rc-error" aria-labelledby="error-title">
+    <p class="rc-error-code">Error 404</p>
+    <h1 id="error-title" class="rc-page-title">We couldn't find that page</h1>
+    <p class="rc-dash-lead mb-4">The link may be old, or the item may have been removed.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a class="btn btn-primary rc-btn" href="{% url 'core:explore' %}">Explore items</a>
+        <a class="btn rc-btn-outline" href="{% url 'core:home' %}">Go to home</a>
+    </div>
+</section>
+{% endblock %}
