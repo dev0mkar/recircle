@@ -31,11 +31,33 @@ SECRET_KEY = os.environ.get('SECRET_KEY')
 if not SECRET_KEY:
     raise ImproperlyConfigured('SECRET_KEY is not set. Add it to your .env file.')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-# Environment values are text, so convert to a Boolean. Defaults to False.
-DEBUG = os.environ.get('DEBUG', 'False').strip().lower() in ('true', '1', 'yes', 'on')
+def env_bool(name, default=False):
+    """Environment values are text, so convert 'true'/'1'/'yes'/'on' to True."""
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ('true', '1', 'yes', 'on')
 
-ALLOWED_HOSTS = []
+
+def env_list(name, default=''):
+    """Comma-separated environment value -> list without empty items."""
+    return [part.strip() for part in os.environ.get(name, default).split(',') if part.strip()]
+
+
+def env_int(name, default=0):
+    value = os.environ.get(name, '').strip()
+    return int(value) if value else default
+
+
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = env_bool('DEBUG', False)
+
+# Production: ALLOWED_HOSTS=recircle.example.edu,www.recircle.example.edu
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '')
+
+# Needed when the site is served over HTTPS behind a proxy, e.g.
+# CSRF_TRUSTED_ORIGINS=https://recircle.example.edu
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
 
 # Application definition
@@ -95,6 +117,8 @@ DATABASES = {
         'OPTIONS': {
             'charset': 'utf8mb4',
         },
+        # Reuse connections for N seconds (0 = close after each request).
+        'CONN_MAX_AGE': env_int('DB_CONN_MAX_AGE', 0),
     }
 }
 
@@ -137,11 +161,86 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Media files (user uploads)
+# Media files (user uploads). Production: point MEDIA_ROOT at persistent
+# storage outside the code folder and let Nginx serve /media/.
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT', BASE_DIR / 'media'))
+FILE_UPLOAD_PERMISSIONS = 0o644
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# ---------------------------------------------------------------------------
+# Cache (login rate limiting counters live here)
+#
+# Default: per-process memory (LocMemCache). With several Gunicorn workers
+# every worker counts separately, so production should set REDIS_URL
+# (needs the `redis` package from requirements-prod.txt).
+# ---------------------------------------------------------------------------
+
+if os.environ.get('REDIS_URL'):
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': os.environ['REDIS_URL'],
+        }
+    }
+
+# Number of reverse proxies in front of Django that append the client IP to
+# X-Forwarded-For (Nginx = 1). 0 = ignore the header and use REMOTE_ADDR.
+TRUSTED_PROXY_COUNT = env_int('TRUSTED_PROXY_COUNT', 0)
+
+
+# ---------------------------------------------------------------------------
+# Security headers and cookies
+# ---------------------------------------------------------------------------
+
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'same-origin'
+X_FRAME_OPTIONS = 'DENY'
+
+if not DEBUG:
+    # Cookies only over HTTPS. Set to False only for a local non-HTTPS test run.
+    SESSION_COOKIE_SECURE = env_bool('SESSION_COOKIE_SECURE', True)
+    CSRF_COOKIE_SECURE = env_bool('CSRF_COOKIE_SECURE', True)
+    SECURE_SSL_REDIRECT = env_bool('SECURE_SSL_REDIRECT', True)
+    # Start small (e.g. 3600) and raise to 31536000 once HTTPS is confirmed working.
+    SECURE_HSTS_SECONDS = env_int('SECURE_HSTS_SECONDS', 0)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
+    SECURE_HSTS_PRELOAD = env_bool('SECURE_HSTS_PRELOAD', False)
+
+# Behind Nginx terminating HTTPS: Nginx sends "X-Forwarded-Proto: https".
+# Enable only when the proxy always sets/overwrites this header.
+if env_bool('USE_X_FORWARDED_PROTO', False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+
+# ---------------------------------------------------------------------------
+# Logging: everything to the console (Gunicorn/systemd -> journalctl).
+# ---------------------------------------------------------------------------
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
+            'level': os.environ.get('LOG_LEVEL', 'INFO'),
+        },
+    },
+    'root': {'handlers': ['console'], 'level': os.environ.get('LOG_LEVEL', 'INFO')},
+    'loggers': {
+        # 500 errors with tracebacks; sensitive POST fields are already masked.
+        'django.request': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},
+    },
+}

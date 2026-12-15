@@ -9,6 +9,7 @@ hote hain. Login state session mein sirf user_id ke roop mein rehti hai.
 
 import hashlib
 
+from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
@@ -57,10 +58,22 @@ MAX_FAILURES_PER_IP = 50
 
 def get_client_ip(request):
     """
-    Sirf REMOTE_ADDR use karte hain. X-Forwarded-For jaise headers client
-    khud bhej sakta hai, isliye un par bharosa nahi karte. (Agar baad mein
-    reverse proxy lage, to proxy ko REMOTE_ADDR sahi set karna chahiye.)
+    Default: sirf REMOTE_ADDR. X-Forwarded-For header client khud bhi bhej
+    sakta hai, isliye by default us par bharosa nahi karte.
+
+    Production mein Nginx ke peeche har request ka REMOTE_ADDR 127.0.0.1
+    hota hai (saare students ek hi "IP" ban jaate). Isliye
+    TRUSTED_PROXY_COUNT (settings/.env) set karte hain: Nginx apna dekha hua
+    client IP X-Forwarded-For ke END mein jodta hai, to hum end se
+    N-th value lete hain. Client ki khud bheji (fake) values list ke shuru
+    mein reh jaati hain aur ignore hoti hain.
     """
+    proxy_count = getattr(settings, "TRUSTED_PROXY_COUNT", 0)
+    if proxy_count:
+        forwarded = [part.strip() for part in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")]
+        forwarded = [part for part in forwarded if part]
+        if len(forwarded) >= proxy_count:
+            return forwarded[-proxy_count]
     return request.META.get("REMOTE_ADDR") or "unknown"
 
 

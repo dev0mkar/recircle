@@ -20,8 +20,16 @@ DATABASES = {
     }
 }
 
+# Test client speaks plain HTTP; never redirect it to HTTPS.
+SECURE_SSL_REDIRECT = False
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
+
 # Same algorithm (pbkdf2_sha256) with fewer iterations, only for tests.
 # Production hashing (settings.py) is unchanged.
 PASSWORD_HASHERS = [
     "config.test_hashers.FastPBKDF2PasswordHasher",
 ]
+
+# Tests trigger CSRF failures and 403s on purpose; only show real errors.
+LOGGING["handlers"]["console"]["level"] = "ERROR"
