@@ -1,40 +1,60 @@
 # ReCircle: Future AI Roadmap
 
-**Nothing in this document is implemented.** The current version has no AI features, AI libraries or external AI APIs. This is a plan for a later version only.
+**Nothing in this document is implemented.** The current version has no AI features, AI libraries or external AI APIs, and none should be added until the core project is submitted. This is a plan for a later version only.
 
-## Principles for any future AI feature
+## Principles
 
-1. **Optional and additive.** Every existing workflow must keep working when the AI feature is turned off or its service is down.
-2. **Human decides.** AI may suggest; owners still accept or reject requests, and admins still take moderation actions.
-3. **Privacy first.** Send the minimum data needed to any model. No passwords, emails or session data. Users must be told when their content is processed.
-4. **Measured.** Every feature gets an offline evaluation and an on/off setting before launch.
+1. **Optional and additive.** Every existing workflow must keep working when an AI feature is off or its service is down.
+2. **Humans decide.** AI may suggest; owners still accept or reject requests, and admins still moderate.
+3. **Minimum data.** Never send passwords, emails or session data to a model. Tell students when their content is processed.
+4. **Measured.** Each feature gets an offline evaluation and an on/off setting before launch.
 
-## Candidate features, in suggested order
+## Features
 
-| # | Feature | What it does | Data used | Approach | Effort |
-|---|---|---|---|---|---|
-| 1 | Better search | Find "scientific calculator" when the listing says "Casio fx-991" | Item titles and descriptions | Start without AI: MySQL FULLTEXT index and synonyms. Then optionally text embeddings stored per item. | Small → Medium |
-| 2 | Listing assistant | Suggest category and condition and tidy the description from a short input | The text the student types | Language model with a fixed prompt; the student edits before saving | Medium |
-| 3 | Image checks | Flag photos that are not of an item (selfies, screenshots); strip EXIF | Uploaded image | Pillow for EXIF (no AI needed); optional image classifier for flagging to admins | Medium |
-| 4 | Recommendations | "Students who needed this also looked for..." | Completed requests by category (anonymised) | Simple co-occurrence counts first; a model only if data volume justifies it | Medium |
-| 5 | Moderation queue | Rank new listings that might break rules for admin review | Item text and image | Classifier output shown to admins only; no automatic removal | Medium |
-| 6 | Demand insights | Tell admins which categories are short of supply each term | Aggregated counts already in reports | Plain statistics on existing data; forecasting later | Small |
+### 1. Semantic search
 
-## Prerequisites before starting
+- **Today:** `item_service.search_available_items` matches each word with `icontains`. "Scientific calculator" does not find "Casio fx-991ES".
+- **Step 1, no AI:** a MySQL FULLTEXT index and a small synonym list.
+- **Step 2:** store a text embedding for each item, computed in a background task when the item is saved. Embed the query and rank items by cosine similarity, still filtered by `status=available`. Use a vector store, or a plain table for a campus-sized catalogue.
+- **Evaluate:** precision at 10 on real, hand-labelled queries.
 
-- Enough real usage data (several hundred items and requests) for features 4 to 6 to be meaningful.
-- Self-hosted static assets and a Content-Security-Policy before adding any new browser-side code.
-- A background task runner (for example Celery or RQ with the existing Redis) so AI calls never block a web request.
-- A written data-processing notice for students.
+### 2. AI-assisted item listing
 
-## Evaluation ideas
+- From a title or a photo, suggest the category, condition and a clean description. The student edits before saving; nothing is saved automatically.
+- Reuse `ItemForm` validation unchanged, so the AI output passes the same checks as typed input.
+- **Evaluate:** share of suggestions accepted without edits; category accuracy.
 
-- Search: precision at 10 on a small hand-labelled query set from real searches.
-- Listing assistant: share of suggestions accepted without change; category accuracy against admin corrections.
-- Moderation: false-positive rate on a sample reviewed by admins.
+### 3. Recommendation engine
 
-## Risks
+- "Students who requested this also requested..." and "New in categories you use".
+- **Start without ML:** co-occurrence counts from completed `SharingRequest` rows grouped by category.
+- Move to collaborative filtering only when there is enough data. Watch for bias toward popular items.
 
-- Cost and dependency on an external provider; prefer models that can run locally where possible.
-- Bias in recommendations toward popular items or active users.
-- Students' personal data in photos or descriptions reaching a third party.
+### 4. Multi-student exchange matching (graph algorithms)
+
+- Today an exchange is two-way: A's item for B's item. Many swaps fail because B does not want A's item.
+- **Model:** each student is a node. An edge A → B means "A wants an item B offers for exchange". A cycle A → B → C → A is a three-way swap in which everyone gets something they want.
+- **Algorithm:** find short cycles (length 2 to 4) with depth-limited DFS or Johnson's algorithm; prefer the shortest cycles and the oldest wishes. This is classic graph work, not machine learning.
+- **Needs:** a "wish list" model, and a multi-party request that locks every item in the cycle in primary-key order. This is the same deadlock-avoidance rule `sharing_service._lock_items` already uses.
+
+### 5. Demand prediction
+
+- Forecast which categories run short each term (for example, calculators before exams) so admins can run donation drives.
+- **Input:** monthly request counts per category. This is already computed for reports; see `admin_service._monthly_activity`.
+- **Start simple:** compare with the same month last year, or a moving average. Use a time-series model only with two or more years of data.
+
+### 6. AI resource assistant
+
+- A chat helper: "I need a drawing kit for first year: what's available?" It answers only from the live catalogue, retrieves matching items using feature 1, and links to them.
+- It must not invent items. Every answer cites item links, and requests are still made through the normal button.
+- **Needs:** a background task runner (Celery or RQ with the existing Redis), rate limiting, and a privacy notice.
+
+## Suggested order
+
+Semantic search → listing assistant → demand prediction → recommendations → exchange matching → resource assistant. The first three reuse data and screens that already exist.
+
+## Prerequisites
+
+- Enough real usage (several hundred items and requests) for features 3, 4 and 5.
+- Self-hosted static assets and a Content-Security-Policy before adding browser-side AI code.
+- A background task runner, so AI calls never block a web request.
