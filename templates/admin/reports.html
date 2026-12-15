@@ -1,0 +1,90 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}Reports | ReCircle Admin{% endblock %}
+{% block page_eyebrow %}Admin{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_lead %}Aggregated from the live database.{% endblock %}
+
+{% block app_content %}
+<section class="rc-stat-grid" aria-label="Completed transactions">
+    <div class="rc-stat"><p class="rc-dash-stat-label">Completed donations</p><p class="rc-dash-stat-value">{{ completed_donations }}</p></div>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Completed exchanges</p><p class="rc-dash-stat-value">{{ completed_exchanges }}</p></div>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Loans returned</p><p class="rc-dash-stat-value">{{ completed_loans }}</p></div>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Active loans</p><p class="rc-dash-stat-value">{{ active_loans }}</p></div>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Overdue loans</p><p class="rc-dash-stat-value">{{ overdue|length }}</p></div>
+</section>
+
+<div class="row g-4 rc-section-gap">
+    <div class="col-xl-6">
+        <section class="rc-panel h-100" aria-labelledby="cat-title">
+            <h2 class="rc-panel-title" id="cat-title">Live items by category</h2>
+            <ul class="rc-bars">
+                {% for row in by_category %}
+                <li class="rc-bar-row"><span class="rc-bar-label">{{ row.label }}</span><span class="rc-bar-track" aria-hidden="true"><span class="rc-bar-fill d-block" style="width: {{ row.percent }}%"></span></span><span class="rc-bar-value">{{ row.count }}</span></li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+    <div class="col-xl-6">
+        <section class="rc-panel" aria-labelledby="type-title">
+            <h2 class="rc-panel-title" id="type-title">Live items by sharing type</h2>
+            <ul class="rc-bars">
+                {% for row in by_type %}
+                <li class="rc-bar-row"><span class="rc-bar-label">{{ row.label }}</span><span class="rc-bar-track" aria-hidden="true"><span class="rc-bar-fill d-block" style="width: {{ row.percent }}%"></span></span><span class="rc-bar-value">{{ row.count }}</span></li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section class="rc-panel" aria-labelledby="status-title">
+            <h2 class="rc-panel-title" id="status-title">Requests by status</h2>
+            <ul class="rc-bars">
+                {% for row in by_status %}
+                <li class="rc-bar-row"><span class="rc-bar-label">{{ row.label }}</span><span class="rc-bar-track" aria-hidden="true"><span class="rc-bar-fill d-block" style="width: {{ row.percent }}%"></span></span><span class="rc-bar-value">{{ row.count }}</span></li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+</div>
+
+<section class="rc-panel rc-section-gap" aria-labelledby="monthly-title">
+    <h2 class="rc-panel-title" id="monthly-title">Monthly sharing activity (last 6 months)</h2>
+    <div class="table-responsive">
+        <table class="table rc-table">
+            <thead><tr><th scope="col">Month</th><th scope="col">Requests created</th><th scope="col" class="w-50"><span class="visually-hidden">Bar</span></th><th scope="col">Completed</th></tr></thead>
+            <tbody>
+            {% for row in monthly %}
+                <tr>
+                    <td>{{ row.label }}</td>
+                    <td>{{ row.created }}</td>
+                    <td><span class="rc-bar-track d-block" aria-hidden="true"><span class="rc-bar-fill d-block" style="width: {{ row.percent }}%"></span></span></td>
+                    <td>{{ row.completed }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="rc-panel rc-section-gap" aria-labelledby="overdue-title">
+    <h2 class="rc-panel-title" id="overdue-title">Overdue loans</h2>
+    {% if overdue %}
+    <div class="table-responsive">
+        <table class="table rc-table">
+            <thead><tr><th scope="col">Item</th><th scope="col">Owner</th><th scope="col">Borrower</th><th scope="col">Due</th><th scope="col"></th></tr></thead>
+            <tbody>
+            {% for req in overdue %}
+                <tr>
+                    <td>{{ req.item.title }}</td>
+                    <td>@{{ req.item.owner.username }}</td>
+                    <td>@{{ req.requester.username }}</td>
+                    <td><span class="rc-badge rc-badge--overdue">{{ req.return_date|date:"j M Y" }}</span></td>
+                    <td><a class="btn rc-btn-outline btn-sm" href="{% url 'core:admin_request_detail' req.pk %}">View</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="rc-dash-empty">No overdue loans.</p>
+    {% endif %}
+</section>
+{% endblock %}

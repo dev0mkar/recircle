@@ -1,0 +1,67 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}Sharing requests | ReCircle Admin{% endblock %}
+{% block page_eyebrow %}Admin{% endblock %}
+{% block page_title %}Sharing requests{% endblock %}
+{% block page_lead %}Read-only monitoring. Only the students involved can change a request.{% endblock %}
+
+{% block app_content %}
+<form class="rc-filter-bar" method="get" role="search" aria-label="Filter sharing requests">
+    <div class="rc-filter-search">
+        <label for="req-q">Search</label>
+        <input class="form-control" type="search" id="req-q" name="q" value="{{ query }}" placeholder="Item title or username" maxlength="100">
+    </div>
+    <div>
+        <label for="req-status">Status</label>
+        <select class="form-select" id="req-status" name="status" data-autosubmit>
+            <option value="">All</option>
+            {% for value, label in status_choices %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="req-type">Type</label>
+        <select class="form-select" id="req-type" name="sharing_type" data-autosubmit>
+            <option value="">All</option>
+            {% for value, label in type_choices %}<option value="{{ value }}"{% if sharing_type == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="req-overdue">Loans</label>
+        <select class="form-select" id="req-overdue" name="overdue" data-autosubmit>
+            <option value="">All</option>
+            <option value="yes"{% if overdue == 'yes' %} selected{% endif %}>Overdue only</option>
+        </select>
+    </div>
+    <div class="rc-filter-buttons">
+        <button class="btn btn-primary rc-btn" type="submit">Apply</button>
+        <a class="btn rc-btn-outline" href="{% url 'core:admin_requests' %}">Clear</a>
+    </div>
+</form>
+
+{% if page_obj.object_list %}
+<div class="rc-table-wrap">
+    <table class="table rc-table">
+        <thead>
+            <tr><th scope="col">#</th><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Owner</th><th scope="col">Requester</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col"></th></tr>
+        </thead>
+        <tbody>
+        {% for req in page_obj %}
+            <tr>
+                <td class="rc-muted">{{ req.pk }}</td>
+                <td>{{ req.item.title }}{% if req.offered_item %}<div class="rc-muted">for {{ req.offered_item.title }}</div>{% endif %}</td>
+                <td>{{ req.get_sharing_type_display }}</td>
+                <td>@{{ req.item.owner.username }}</td>
+                <td>@{{ req.requester.username }}</td>
+                <td>{% include 'requests/_status.html' with req=req %}</td>
+                <td class="rc-muted">{{ req.created_at|date:"j M Y" }}</td>
+                <td><a class="btn rc-btn-outline btn-sm" href="{% url 'core:admin_request_detail' req.pk %}">View</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'components/_pagination.html' with page=page_obj %}
+{% else %}
+    {% include 'components/_empty_state.html' with title='No requests found' text='Try a different search or clear the filters.' %}
+{% endif %}
+{% endblock %}

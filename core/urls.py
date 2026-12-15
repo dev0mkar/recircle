@@ -43,4 +43,12 @@ urlpatterns = [
     path('manage/categories/add/', admin_panel.category_create, name='admin_category_create'),
     path('manage/categories/<int:category_id>/edit/', admin_panel.category_edit, name='admin_category_edit'),
     path('manage/categories/<int:category_id>/toggle/', admin_panel.category_toggle, name='admin_category_toggle'),
+    path('manage/users/', admin_panel.user_list, name='admin_users'),
+    path('manage/users/<int:user_id>/', admin_panel.user_detail, name='admin_user_detail'),
+    path('manage/users/<int:user_id>/toggle/', admin_panel.user_toggle_active, name='admin_user_toggle'),
+    path('manage/items/', admin_panel.item_list, name='admin_items'),
+    path('manage/items/<int:item_id>/archive/', admin_panel.item_archive, name='admin_item_archive'),
+    path('manage/requests/', admin_panel.request_list, name='admin_requests'),
+    path('manage/requests/<int:request_id>/', admin_panel.request_detail, name='admin_request_detail'),
+    path('manage/reports/', admin_panel.reports, name='admin_reports'),
 ]

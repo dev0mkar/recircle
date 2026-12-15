@@ -3,38 +3,84 @@
 {% block title %}Admin dashboard | ReCircle{% endblock %}
 {% block page_eyebrow %}Admin dashboard{% endblock %}
 {% block page_title %}Hi, {{ request.current_user.name }}{% endblock %}
-{% block page_lead %}An overview of ReCircle members.{% endblock %}
+{% block page_lead %}Live overview of students, listings and sharing activity.{% endblock %}
+{% block page_actions %}
+    <a class="btn rc-btn-outline" href="{% url 'core:admin_reports' %}">{% include 'components/_icon.html' with name='chart' %}Reports</a>
+{% endblock %}
 
 {% block app_content %}
-<div class="rc-stat-grid">
-    <div class="rc-stat"><p class="rc-dash-stat-label">Total members</p><p class="rc-dash-stat-value">{{ total_users }}</p></div>
-    <div class="rc-stat"><p class="rc-dash-stat-label">Active accounts</p><p class="rc-dash-stat-value">{{ active_users }}</p></div>
-    <div class="rc-stat"><p class="rc-dash-stat-label">Admins</p><p class="rc-dash-stat-value">{{ admin_count }}</p></div>
-</div>
+<section class="rc-stat-grid" aria-label="Platform statistics">
+    <a class="rc-stat text-decoration-none" href="{% url 'core:admin_users' %}?role=student"><p class="rc-dash-stat-label">Total students</p><p class="rc-dash-stat-value">{{ stats.total_students }}</p></a>
+    <a class="rc-stat text-decoration-none" href="{% url 'core:admin_users' %}?role=student&amp;status=active"><p class="rc-dash-stat-label">Active students</p><p class="rc-dash-stat-value">{{ stats.active_students }}</p></a>
+    <a class="rc-stat text-decoration-none" href="{% url 'core:admin_items' %}"><p class="rc-dash-stat-label">Total items</p><p class="rc-dash-stat-value">{{ stats.total_items }}</p></a>
+    <a class="rc-stat text-decoration-none" href="{% url 'core:admin_items' %}?status=available"><p class="rc-dash-stat-label">Available items</p><p class="rc-dash-stat-value">{{ stats.available_items }}</p></a>
+    <a class="rc-stat text-decoration-none" href="{% url 'core:admin_requests' %}?status=pending"><p class="rc-dash-stat-label">Pending requests</p><p class="rc-dash-stat-value">{{ stats.pending_requests }}</p></a>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Donations completed</p><p class="rc-dash-stat-value">{{ stats.donations_completed }}</p></div>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Exchanges completed</p><p class="rc-dash-stat-value">{{ stats.exchanges_completed }}</p></div>
+    <a class="rc-stat text-decoration-none" href="{% url 'core:admin_requests' %}?sharing_type=lend&amp;status=accepted"><p class="rc-dash-stat-label">Active loans</p><p class="rc-dash-stat-value">{{ stats.active_loans }}{% if stats.overdue_loans %} <span class="rc-badge rc-badge--overdue align-middle">{{ stats.overdue_loans }} overdue</span>{% endif %}</p></a>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Completed transactions</p><p class="rc-dash-stat-value">{{ stats.completed_transactions }}</p></div>
+</section>
 
-<div class="rc-panel rc-section-gap">
-    <h2 class="rc-panel-title">Recent sign-ups</h2>
-    {% if recent_users %}
+<section class="rc-panel rc-section-gap" aria-labelledby="activity-title">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="rc-panel-title mb-0" id="activity-title">Recent sharing activity</h2>
+        <a class="rc-muted" href="{% url 'core:admin_requests' %}">View all</a>
+    </div>
+    {% if recent_requests %}
     <div class="table-responsive">
         <table class="table rc-table">
-            <thead>
-                <tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Joined</th></tr>
-            </thead>
+            <thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Owner</th><th scope="col">Requester</th><th scope="col">Status</th><th scope="col">Updated</th></tr></thead>
             <tbody>
-                {% for member in recent_users %}
+            {% for req in recent_requests %}
                 <tr>
-                    <td>{{ member.name }}</td>
-                    <td>@{{ member.username }}</td>
-                    <td>{% if member.is_admin %}Admin{% else %}Student{% endif %}</td>
-                    <td>{% if member.is_active %}Active{% else %}Inactive{% endif %}</td>
-                    <td>{{ member.created_at|date:"j M Y" }}</td>
+                    <td><a href="{% url 'core:admin_request_detail' req.pk %}">{{ req.item.title }}</a></td>
+                    <td>{{ req.get_sharing_type_display }}</td>
+                    <td>@{{ req.item.owner.username }}</td>
+                    <td>@{{ req.requester.username }}</td>
+                    <td>{% include 'requests/_status.html' with req=req %}</td>
+                    <td class="rc-muted">{{ req.updated_at|date:"j M, H:i" }}</td>
                 </tr>
-                {% endfor %}
+            {% endfor %}
             </tbody>
         </table>
     </div>
     {% else %}
-    <p class="rc-dash-empty">No members yet.</p>
+        <p class="rc-dash-empty">No sharing requests yet.</p>
     {% endif %}
+</section>
+
+<div class="row g-4 rc-section-gap">
+    <section class="col-xl-6" aria-labelledby="users-title">
+        <div class="rc-panel h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="rc-panel-title mb-0" id="users-title">Recent sign-ups</h2>
+                <a class="rc-muted" href="{% url 'core:admin_users' %}">View all</a>
+            </div>
+            {% for member in recent_users %}
+                <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-top">
+                    <div><a href="{% url 'core:admin_user_detail' member.pk %}">{{ member.name }}</a><div class="rc-muted">@{{ member.username }} · {{ member.created_at|date:"j M Y" }}</div></div>
+                    {% if member.is_admin %}<span class="rc-badge rc-badge--type">Admin</span>{% elif member.is_active %}{% include 'components/_status_badge.html' with value='active' label='Active' %}{% else %}{% include 'components/_status_badge.html' with value='inactive' label='Inactive' %}{% endif %}
+                </div>
+            {% empty %}
+                <p class="rc-dash-empty">No members yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="col-xl-6" aria-labelledby="listings-title">
+        <div class="rc-panel h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="rc-panel-title mb-0" id="listings-title">Recent listings</h2>
+                <a class="rc-muted" href="{% url 'core:admin_items' %}">View all</a>
+            </div>
+            {% for item in recent_items %}
+                <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-top">
+                    <div><a href="{% url 'core:item_detail' item.pk %}">{{ item.title }}</a><div class="rc-muted">{{ item.category.name }} · @{{ item.owner.username }}</div></div>
+                    {% include 'components/_status_badge.html' with value=item.status label=item.get_status_display %}
+                </div>
+            {% empty %}
+                <p class="rc-dash-empty">No listings yet.</p>
+            {% endfor %}
+        </div>
+    </section>
 </div>
 {% endblock %}

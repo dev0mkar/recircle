@@ -1,0 +1,95 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}Items | ReCircle Admin{% endblock %}
+{% block page_eyebrow %}Admin{% endblock %}
+{% block page_title %}Items{% endblock %}
+{% block page_lead %}Review listings. Removing a listing archives it so sharing history stays intact.{% endblock %}
+
+{% block app_content %}
+<form class="rc-filter-bar" method="get" role="search" aria-label="Filter items">
+    <div class="rc-filter-search">
+        <label for="item-q">Search</label>
+        <input class="form-control" type="search" id="item-q" name="q" value="{{ query }}" placeholder="Title, description or owner" maxlength="100">
+    </div>
+    <div>
+        <label for="item-category">Category</label>
+        <select class="form-select" id="item-category" name="category" data-autosubmit>
+            <option value="">All</option>
+            {% for cat in categories %}<option value="{{ cat.pk }}"{% if category == cat.pk|stringformat:'d' %} selected{% endif %}>{{ cat.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="item-type">Type</label>
+        <select class="form-select" id="item-type" name="sharing_type" data-autosubmit>
+            <option value="">All</option>
+            {% for value, label in type_choices %}<option value="{{ value }}"{% if sharing_type == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="item-status">Status</label>
+        <select class="form-select" id="item-status" name="status" data-autosubmit>
+            <option value="">All</option>
+            {% for value, label in status_choices %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="item-archived">Listings</label>
+        <select class="form-select" id="item-archived" name="archived" data-autosubmit>
+            <option value="">Live only</option>
+            <option value="yes"{% if archived == 'yes' %} selected{% endif %}>Removed only</option>
+            <option value="all"{% if archived == 'all' %} selected{% endif %}>All</option>
+        </select>
+    </div>
+    <div class="rc-filter-buttons">
+        <button class="btn btn-primary rc-btn" type="submit">Apply</button>
+        <a class="btn rc-btn-outline" href="{% url 'core:admin_items' %}">Clear</a>
+    </div>
+</form>
+
+{% if page_obj.object_list %}
+<div class="rc-table-wrap">
+    <table class="table rc-table">
+        <thead>
+            <tr><th scope="col">Item</th><th scope="col">Owner</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Listed</th><th scope="col">Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for item in page_obj %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        {% include 'components/_item_image.html' with item=item css='rc-thumb' %}
+                        <a href="{% url 'core:item_detail' item.pk %}"><strong>{{ item.title }}</strong></a>
+                    </div>
+                </td>
+                <td><a href="{% url 'core:admin_user_detail' item.owner_id %}">@{{ item.owner.username }}</a></td>
+                <td>{{ item.category.name }}</td>
+                <td>{{ item.get_sharing_type_display }}</td>
+                <td>
+                    <div class="rc-badge-row">
+                        {% include 'components/_status_badge.html' with value=item.status label=item.get_status_display %}
+                        {% if item.is_archived %}{% include 'components/_status_badge.html' with value='archived' label='Removed' %}{% endif %}
+                    </div>
+                </td>
+                <td class="rc-muted">{{ item.created_at|date:"j M Y" }}</td>
+                <td>
+                    <div class="rc-actions">
+                        <a class="btn rc-btn-outline btn-sm" href="{% url 'core:item_detail' item.pk %}">View</a>
+                        {% if not item.is_archived and item.status != 'reserved' and item.status != 'lent' %}
+                        <form method="post" action="{% url 'core:admin_item_archive' item.pk %}"
+                              data-confirm="Remove &quot;{{ item.title }}&quot; from ReCircle? Pending requests for it will be closed.">
+                            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn rc-btn-danger btn-sm" type="submit">Remove</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'components/_pagination.html' with page=page_obj %}
+{% else %}
+    {% include 'components/_empty_state.html' with title='No items found' text='Try a different search or clear the filters.' %}
+{% endif %}
+{% endblock %}

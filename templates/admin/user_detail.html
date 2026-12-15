@@ -1,0 +1,72 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}{{ member.name }} | ReCircle Admin{% endblock %}
+{% block page_eyebrow %}Admin · Users{% endblock %}
+{% block page_title %}{{ member.name }}{% endblock %}
+{% block page_lead %}@{{ member.username }}{% endblock %}
+{% block page_actions %}
+    <a class="btn rc-btn-outline" href="{% url 'core:admin_users' %}">Back to users</a>
+    {% if member.pk != request.current_user.pk %}
+    <form method="post" action="{% url 'core:admin_user_toggle' member.pk %}" class="m-0"
+          data-confirm="{% if member.is_active %}Deactivate this account? The user will be signed out and their pending requests closed.{% else %}Activate this account?{% endif %}">
+        {% csrf_token %}
+        <button class="btn {% if member.is_active %}rc-btn-danger{% else %}btn-primary rc-btn{% endif %}" type="submit">{% if member.is_active %}Deactivate account{% else %}Activate account{% endif %}</button>
+    </form>
+    {% endif %}
+{% endblock %}
+
+{% block app_content %}
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Account</h2>
+            <dl class="rc-dash-details">
+                <div><dt>Email</dt><dd>{{ member.email }}</dd></div>
+                <div><dt>Role</dt><dd>{% if member.is_admin %}Administrator{% else %}Student{% endif %}</dd></div>
+                <div><dt>Status</dt><dd>{% if member.is_active %}Active{% else %}Inactive{% endif %}</dd></div>
+                <div><dt>Joined</dt><dd>{{ member.created_at|date:"j M Y" }}</dd></div>
+                <div><dt>Last updated</dt><dd>{{ member.updated_at|date:"j M Y, H:i" }}</dd></div>
+            </dl>
+            <p class="rc-muted mt-3 mb-0">Role changes are made only with the <code>promote_admin</code> management command.</p>
+        </div>
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Sharing statistics</h2>
+            <dl class="rc-dash-details">
+                <div><dt>Items listed</dt><dd>{{ stats.total_items }}</dd></div>
+                <div><dt>Items shared</dt><dd>{{ stats.items_shared }}</dd></div>
+                <div><dt>Requests sent</dt><dd>{{ stats.requests_sent }}</dd></div>
+                <div><dt>Pending received</dt><dd>{{ stats.pending_received }}</dd></div>
+                <div><dt>Lent out / borrowed</dt><dd>{{ stats.items_lent_out }} / {{ stats.items_borrowed }}</dd></div>
+            </dl>
+        </div>
+    </div>
+    <div class="col-xl-7">
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Recent listings</h2>
+            {% for item in items %}
+                <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-top">
+                    <div><a href="{% url 'core:item_detail' item.pk %}">{{ item.title }}</a><div class="rc-muted">{{ item.category.name }} · {{ item.get_sharing_type_display }}</div></div>
+                    <div class="rc-badge-row">
+                        {% include 'components/_status_badge.html' with value=item.status label=item.get_status_display %}
+                        {% if item.is_archived %}{% include 'components/_status_badge.html' with value='archived' label='Removed' %}{% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <p class="rc-dash-empty">No listings.</p>
+            {% endfor %}
+        </div>
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Recent requests</h2>
+            {% for req in requests %}
+                <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-top">
+                    <div><a href="{% url 'core:admin_request_detail' req.pk %}">{{ req.item.title }}</a>
+                        <div class="rc-muted">{% if req.requester_id == member.pk %}Requested from @{{ req.item.owner.username }}{% else %}Requested by @{{ req.requester.username }}{% endif %} · {{ req.get_sharing_type_display }}</div></div>
+                    {% include 'requests/_status.html' with req=req %}
+                </div>
+            {% empty %}
+                <p class="rc-dash-empty">No requests.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

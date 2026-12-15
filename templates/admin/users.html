@@ -1,0 +1,72 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}Users | ReCircle Admin{% endblock %}
+{% block page_eyebrow %}Admin{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block page_lead %}Deactivated users are signed out and cannot log in. Their history is kept.{% endblock %}
+
+{% block app_content %}
+<form class="rc-filter-bar" method="get" role="search" aria-label="Filter users">
+    <div class="rc-filter-search">
+        <label for="user-q">Search</label>
+        <input class="form-control" type="search" id="user-q" name="q" value="{{ query }}" placeholder="Name, username or email" maxlength="100">
+    </div>
+    <div>
+        <label for="user-status">Status</label>
+        <select class="form-select" id="user-status" name="status" data-autosubmit>
+            <option value="">All</option>
+            <option value="active"{% if status == 'active' %} selected{% endif %}>Active</option>
+            <option value="inactive"{% if status == 'inactive' %} selected{% endif %}>Inactive</option>
+        </select>
+    </div>
+    <div>
+        <label for="user-role">Role</label>
+        <select class="form-select" id="user-role" name="role" data-autosubmit>
+            <option value="">All</option>
+            <option value="student"{% if role == 'student' %} selected{% endif %}>Students</option>
+            <option value="admin"{% if role == 'admin' %} selected{% endif %}>Admins</option>
+        </select>
+    </div>
+    <div class="rc-filter-buttons">
+        <button class="btn btn-primary rc-btn" type="submit">Apply</button>
+        <a class="btn rc-btn-outline" href="{% url 'core:admin_users' %}">Clear</a>
+    </div>
+</form>
+
+{% if page_obj.object_list %}
+<div class="rc-table-wrap">
+    <table class="table rc-table">
+        <thead>
+            <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Items</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col">Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for member in page_obj %}
+            <tr>
+                <td><a href="{% url 'core:admin_user_detail' member.pk %}"><strong>{{ member.name }}</strong></a><div class="rc-muted">@{{ member.username }}</div></td>
+                <td>{{ member.email }}</td>
+                <td>{% if member.is_admin %}Admin{% else %}Student{% endif %}</td>
+                <td>{{ member.item_count }}</td>
+                <td>{% if member.is_active %}{% include 'components/_status_badge.html' with value='active' label='Active' %}{% else %}{% include 'components/_status_badge.html' with value='inactive' label='Inactive' %}{% endif %}</td>
+                <td class="rc-muted">{{ member.created_at|date:"j M Y" }}</td>
+                <td>
+                    <div class="rc-actions">
+                        <a class="btn rc-btn-outline btn-sm" href="{% url 'core:admin_user_detail' member.pk %}">View</a>
+                        {% if member.pk != request.current_user.pk %}
+                        <form method="post" action="{% url 'core:admin_user_toggle' member.pk %}"
+                              data-confirm="{% if member.is_active %}Deactivate @{{ member.username }}? They will be signed out and their pending requests closed.{% else %}Activate @{{ member.username }}?{% endif %}">
+                            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn {% if member.is_active %}rc-btn-danger{% else %}rc-btn-outline{% endif %} btn-sm" type="submit">{% if member.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'components/_pagination.html' with page=page_obj %}
+{% else %}
+    {% include 'components/_empty_state.html' with title='No users found' text='Try a different search or clear the filters.' %}
+{% endif %}
+{% endblock %}

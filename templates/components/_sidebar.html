@@ -7,7 +7,11 @@
     <ul class="rc-side-list">
         {% if request.current_user.is_admin %}
         <li><a class="rc-side-link{% if url_name == 'admin_dashboard' %} active{% endif %}" href="{% url 'core:admin_dashboard' %}"{% if url_name == 'admin_dashboard' %} aria-current="page"{% endif %}>{% include 'components/_icon.html' with name='grid' %}Dashboard</a></li>
+        <li><a class="rc-side-link{% if 'admin_user' in url_name %} active{% endif %}" href="{% url 'core:admin_users' %}">{% include 'components/_icon.html' with name='users' %}Users</a></li>
         <li><a class="rc-side-link{% if 'admin_categor' in url_name %} active{% endif %}" href="{% url 'core:admin_categories' %}">{% include 'components/_icon.html' with name='tag' %}Categories</a></li>
+        <li><a class="rc-side-link{% if 'admin_item' in url_name %} active{% endif %}" href="{% url 'core:admin_items' %}">{% include 'components/_icon.html' with name='box' %}Items</a></li>
+        <li><a class="rc-side-link{% if 'admin_request' in url_name %} active{% endif %}" href="{% url 'core:admin_requests' %}">{% include 'components/_icon.html' with name='list' %}Sharing requests</a></li>
+        <li><a class="rc-side-link{% if url_name == 'admin_reports' %} active{% endif %}" href="{% url 'core:admin_reports' %}">{% include 'components/_icon.html' with name='chart' %}Reports</a></li>
         {% else %}
         <li><a class="rc-side-link{% if url_name == 'dashboard' %} active{% endif %}" href="{% url 'core:dashboard' %}"{% if url_name == 'dashboard' %} aria-current="page"{% endif %}>{% include 'components/_icon.html' with name='grid' %}Dashboard</a></li>
         <li><a class="rc-side-link" href="{% url 'core:explore' %}">{% include 'components/_icon.html' with name='search' %}Explore</a></li>

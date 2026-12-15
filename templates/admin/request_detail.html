@@ -1,0 +1,43 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}Request #{{ req.pk }} | ReCircle Admin{% endblock %}
+{% block page_eyebrow %}Admin · Sharing request #{{ req.pk }}{% endblock %}
+{% block page_title %}{{ req.item.title }}{% endblock %}
+{% block page_lead %}{{ req.get_sharing_type_display }} request. Read-only: only the participants can change it.{% endblock %}
+{% block page_actions %}
+    <a class="btn rc-btn-outline" href="{% url 'core:admin_requests' %}">Back to requests</a>
+{% endblock %}
+
+{% block app_content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="rc-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="rc-panel-title mb-0">Transaction</h2>
+                {% include 'requests/_status.html' with req=req %}
+            </div>
+            <dl class="rc-dash-details">
+                <div><dt>Item</dt><dd><a href="{% url 'core:item_detail' req.item.pk %}">{{ req.item.title }}</a> ({{ req.item.get_status_display }})</dd></div>
+                <div><dt>Owner</dt><dd><a href="{% url 'core:admin_user_detail' req.item.owner_id %}">{{ req.item.owner.name }} (@{{ req.item.owner.username }})</a></dd></div>
+                <div><dt>Requester</dt><dd><a href="{% url 'core:admin_user_detail' req.requester_id %}">{{ req.requester.name }} (@{{ req.requester.username }})</a></dd></div>
+                {% if req.offered_item %}<div><dt>Offered item</dt><dd><a href="{% url 'core:item_detail' req.offered_item.pk %}">{{ req.offered_item.title }}</a> ({{ req.offered_item.get_status_display }})</dd></div>{% endif %}
+                {% if req.return_date %}<div><dt>Return by</dt><dd>{{ req.return_date|date:"j M Y" }}</dd></div>{% endif %}
+                {% if req.message %}<div><dt>Message</dt><dd class="rc-detail-desc">{{ req.message }}</dd></div>{% endif %}
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Timeline</h2>
+            <dl class="rc-dash-details">
+                <div><dt>Created</dt><dd>{{ req.created_at|date:"j M Y, H:i" }}</dd></div>
+                {% if req.accepted_at %}<div><dt>Accepted</dt><dd>{{ req.accepted_at|date:"j M Y, H:i" }}</dd></div>{% endif %}
+                {% if req.handed_over_at %}<div><dt>Handed over</dt><dd>{{ req.handed_over_at|date:"j M Y, H:i" }}</dd></div>{% endif %}
+                {% if req.returned_at %}<div><dt>Returned</dt><dd>{{ req.returned_at|date:"j M Y, H:i" }}</dd></div>{% endif %}
+                {% if req.completed_at %}<div><dt>Completed</dt><dd>{{ req.completed_at|date:"j M Y, H:i" }}</dd></div>{% endif %}
+                <div><dt>Last change</dt><dd>{{ req.updated_at|date:"j M Y, H:i" }}</dd></div>
+            </dl>
+        </div>
+    </div>
+</div>
+{% endblock %}
