@@ -1,0 +1,149 @@
+from functools import lru_cache
+
+from django import forms
+from django.conf import settings
+from django.contrib.auth.password_validation import (
+    UserAttributeSimilarityValidator,
+    get_password_validators,
+    validate_password,
+)
+from django.core.validators import RegexValidator
+
+from core.models import User
+from core.services import auth_service
+
+username_validator = RegexValidator(
+    r"^[A-Za-z0-9_.]+$",
+    "Use only letters, numbers, dots and underscores.",
+)
+
+
+@lru_cache(maxsize=1)  # CommonPasswordValidator ki list baar-baar disk se na padhe
+def _password_validators():
+    """
+    settings.AUTH_PASSWORD_VALIDATORS ki fresh copy. Django ka similarity
+    validator by default `first_name`/`last_name` dekhta hai, jo hamare model
+    mein nahi hain; hamare paas `name` hai. Isliye yahan (sirf is form ke
+    liye, global settings badle bina) usko username, email aur name dikhate hain.
+    """
+    validators = get_password_validators(settings.AUTH_PASSWORD_VALIDATORS)
+    for validator in validators:
+        if isinstance(validator, UserAttributeSimilarityValidator):
+            validator.user_attributes = ("username", "email", "name")
+    return validators
+
+
+class RegistrationForm(forms.Form):
+
+    name = forms.CharField(max_length=150)
+
+    username = forms.CharField(
+        min_length=3,
+        max_length=30,
+        validators=[username_validator],
+    )
+
+    email = forms.EmailField(max_length=254)
+
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        strip=False,
+        max_length=128,
+    )
+
+    confirm_password = forms.CharField(
+        widget=forms.PasswordInput,
+        strip=False,
+        max_length=128,
+    )
+
+    def clean_name(self):
+        # "  Rahul    Sharma " -> "Rahul Sharma"
+        name = " ".join(self.cleaned_data["name"].split())
+        if len(name) < 2:
+            raise forms.ValidationError("Please enter your full name.")
+        return name
+
+    def clean_username(self):
+        username = self.cleaned_data["username"]
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError("That username is already taken.")
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("An account with this email already exists.")
+        return email
+
+    def clean(self):
+        cleaned = super().clean()
+        password = cleaned.get("password")
+        confirm = cleaned.get("confirm_password")
+
+        if password and confirm and password != confirm:
+            self.add_error("confirm_password", "Passwords do not match.")
+
+        if password:
+            # settings.AUTH_PASSWORD_VALIDATORS wale rules: min 8 characters,
+            # common password nahi, sirf numbers nahi, naam/email jaisa nahi.
+            # Proposed user ki details. Agar koi field fail hua (jaise username
+            # already taken), tab bhi submitted value se compare karte hain.
+            def value(field):
+                return cleaned.get(field) or self.data.get(field, "")
+
+            # Sirf in-memory object hai, save nahi hota.
+            candidate = User(name=value("name"), username=value("username"), email=value("email"))
+            try:
+                validate_password(password, user=candidate, password_validators=_password_validators())
+            except forms.ValidationError as error:
+                self.add_error("password", error)
+
+        return cleaned
+
+
+class LoginForm(forms.Form):
+
+    identifier = forms.CharField(max_length=254)
+
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        strip=False,
+        max_length=128,
+    )
+
+    error_messages = {
+        "invalid_login": "Incorrect username/email or password.",
+        "inactive": "This account has been deactivated.",
+        "throttled": "Too many login attempts. Please wait a few minutes and try again.",
+    }
+
+    def __init__(self, request, *args, **kwargs):
+        # Rate limiting ke liye request (client IP) chahiye.
+        self.request = request
+        super().__init__(*args, **kwargs)
+        self.user = None
+
+    def clean(self):
+        cleaned = super().clean()
+        identifier = cleaned.get("identifier")
+        password = cleaned.get("password")
+
+        if identifier and password:
+            # Limit cross ho chuki ho to password check hi nahi karte.
+            if auth_service.is_login_throttled(self.request, identifier):
+                raise forms.ValidationError(self.error_messages["throttled"])
+
+            user = auth_service.authenticate_user(identifier, password)
+            if user is None:
+                auth_service.record_failed_login(self.request, identifier)
+                # Ek hi generic message: ye nahi batate ki username galat tha
+                # ya password.
+                raise forms.ValidationError(self.error_messages["invalid_login"])
+            if not user.is_active:
+                raise forms.ValidationError(self.error_messages["inactive"])
+
+            auth_service.clear_failed_logins(user)
+            self.user = user
+
+        return cleaned
