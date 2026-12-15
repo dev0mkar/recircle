@@ -67,3 +67,11 @@ class RcTestCase(TestCase):
         response = client.post(reverse("core:login"), {"identifier": user.username, "password": PASSWORD})
         assert response.status_code == 302, "login failed in test setup"
         return client
+
+    def csrf_client(self, user):
+        """Logged-in client jo CSRF token check karta hai (browser jaisa)."""
+        from django.test import Client
+        logged_in = self.login(user, Client())
+        client = Client(enforce_csrf_checks=True)
+        client.cookies = logged_in.cookies
+        return client

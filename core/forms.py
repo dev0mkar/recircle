@@ -7,10 +7,13 @@ from django.contrib.auth.password_validation import (
     get_password_validators,
     validate_password,
 )
+from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import RegexValidator
+from django.db.models import Q
 
-from core.models import Category, User
+from core.models import Category, Item, User
 from core.services import auth_service
+from core.validators import validate_item_image
 
 username_validator = RegexValidator(
     r"^[A-Za-z0-9_.]+$",
@@ -179,3 +182,68 @@ class CategoryForm(forms.ModelForm):
 
     def clean_description(self):
         return self.cleaned_data["description"].strip()[:500]
+
+
+# ---------------------------------------------------------------------------
+# Items
+# ---------------------------------------------------------------------------
+
+class ItemForm(forms.ModelForm):
+    """
+    Sirf wahi fields jo student badal sakta hai. owner, status aur is_archived
+    form mein hain hi nahi, isliye POST data mein bheje bhi jaayein to ignore
+    hote hain (mass-assignment protection).
+    """
+
+    class Meta:
+        model = Item
+        fields = ["title", "category", "description", "condition", "sharing_type", "image"]
+        widgets = {
+            "title": forms.TextInput(attrs={"class": "form-control", "maxlength": 120,
+                                            "placeholder": "e.g. Engineering Mathematics Vol. 1"}),
+            "category": forms.Select(attrs={"class": "form-select"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 5, "maxlength": 2000,
+                                                 "placeholder": "Edition, condition details, what is included..."}),
+            "condition": forms.Select(attrs={"class": "form-select"}),
+            "sharing_type": forms.Select(attrs={"class": "form-select"}),
+            "image": forms.ClearableFileInput(attrs={"class": "form-control",
+                                                     "accept": "image/jpeg,image/png,image/webp"}),
+        }
+        labels = {"title": "Item title", "sharing_type": "Sharing type", "image": "Item photo"}
+        help_texts = {
+            "sharing_type": "Donate: give it away. Exchange: swap for another student's item. Lend: borrow and return.",
+            "image": "JPG, PNG or WEBP, up to 5 MB.",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Sirf active categories. Edit par item ki current category (inactive
+        # ho chuki ho tab bhi) list mein rehti hai, taaki form toote nahi.
+        categories = Category.objects.filter(is_active=True)
+        if self.instance.pk:
+            categories = Category.objects.filter(Q(is_active=True) | Q(pk=self.instance.category_id))
+        self.fields["category"].queryset = categories.order_by("name")
+        self.fields["category"].empty_label = "Choose a category"
+        self.fields["condition"].choices = Item.Condition.choices
+        self.fields["sharing_type"].choices = Item.SharingType.choices
+
+    def clean_title(self):
+        title = " ".join(self.cleaned_data["title"].split())
+        if len(title) < 3:
+            raise forms.ValidationError("Title must be at least 3 characters.")
+        return title
+
+    def clean_description(self):
+        description = self.cleaned_data["description"].strip()
+        if len(description) < 10:
+            raise forms.ValidationError("Please describe the item in at least 10 characters.")
+        if len(description) > 2000:
+            raise forms.ValidationError("Description can be at most 2000 characters.")
+        return description
+
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        # Naya upload ho tabhi validate karo (purani saved file dobara nahi).
+        if isinstance(image, UploadedFile):
+            validate_item_image(image)
+        return image

@@ -1,0 +1,22 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}Delete item | ReCircle{% endblock %}
+{% block page_eyebrow %}My items{% endblock %}
+{% block page_title %}Delete "{{ item.title }}"?{% endblock %}
+
+{% block app_content %}
+<div class="rc-panel rc-form-panel">
+    {% if block_reason %}
+        <p>This item is part of an active sharing agreement, so it cannot be deleted right now. Finish or cancel that agreement first.</p>
+        <a class="btn rc-btn-outline" href="{% url 'core:item_detail' item.pk %}">Back to item</a>
+    {% else %}
+        <p>The listing will disappear from Explore and from your items. Any pending requests for it will be closed.</p>
+        <p class="rc-muted">If the item was ever part of a request, its record is archived instead of erased, so both students keep their sharing history.</p>
+        <form method="post" class="rc-form-actions">
+            {% csrf_token %}
+            <button class="btn rc-btn-danger" type="submit">Yes, delete</button>
+            <a class="btn rc-btn-outline" href="{% url 'core:item_detail' item.pk %}">Cancel</a>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

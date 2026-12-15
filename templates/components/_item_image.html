@@ -1,0 +1,7 @@
+{% load static %}
+{# Usage: {% include 'components/_item_image.html' with item=item css='rc-item-card-img' %} #}
+{% if item.image %}
+<img class="{{ css }}" src="{{ item.image.url }}" alt="Photo of {{ item.title }}" loading="lazy">
+{% else %}
+<img class="{{ css }}" src="{% static 'images/item-placeholder.svg' %}" alt="" loading="lazy">
+{% endif %}

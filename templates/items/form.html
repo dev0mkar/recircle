@@ -1,0 +1,32 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}{% if item %}Edit item{% else %}Add item{% endif %} | ReCircle{% endblock %}
+{% block page_eyebrow %}My items{% endblock %}
+{% block page_title %}{% if item %}Edit "{{ item.title }}"{% else %}List an item{% endif %}{% endblock %}
+{% block page_lead %}{% if item %}Update the details of your listing.{% else %}Share something useful with other students.{% endif %}{% endblock %}
+
+{% block app_content %}
+<div class="rc-panel rc-form-panel">
+    {# enctype zaroori hai, warna file upload server tak nahi pahunchta #}
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include 'components/_non_field_errors.html' %}
+        {% include 'components/_form_field.html' with field=form.title %}
+        <div class="row g-3">
+            <div class="col-sm-6">{% include 'components/_form_field.html' with field=form.category %}</div>
+            <div class="col-sm-6">{% include 'components/_form_field.html' with field=form.condition %}</div>
+        </div>
+        {% include 'components/_form_field.html' with field=form.sharing_type %}
+        {% include 'components/_form_field.html' with field=form.description %}
+        {% if item.image %}
+            <p class="rc-form-label mb-2">Current photo</p>
+            {% include 'components/_item_image.html' with item=item css='rc-thumb mb-3' %}
+        {% endif %}
+        {% include 'components/_form_field.html' with field=form.image %}
+        <div class="rc-form-actions">
+            <button class="btn btn-primary rc-btn" type="submit">{% if item %}Save changes{% else %}List item{% endif %}</button>
+            <a class="btn rc-btn-outline" href="{% if item %}{% url 'core:item_detail' item.pk %}{% else %}{% url 'core:my_items' %}{% endif %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ item.title }} | ReCircle{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container rc-page">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            {% include 'components/_item_image.html' with item=item css='rc-detail-img' %}
+        </div>
+        <div class="col-lg-6">
+            <p class="rc-dash-eyebrow">{{ item.category.name }}</p>
+            <h1 class="rc-page-title">{{ item.title }}</h1>
+            <div class="rc-badge-row my-3">
+                <span class="rc-badge rc-badge--type">{{ item.get_sharing_type_display }}</span>
+                {% include 'components/_status_badge.html' with value=item.status label=item.get_status_display %}
+                {% if item.is_archived %}{% include 'components/_status_badge.html' with value='archived' label='Removed' %}{% endif %}
+            </div>
+
+            <div class="rc-panel">
+                <dl class="rc-dash-details">
+                    <div><dt>Condition</dt><dd>{{ item.get_condition_display }}</dd></div>
+                    <div><dt>Shared by</dt><dd>{{ item.owner.name }}</dd></div>
+                    <div><dt>Listed on</dt><dd>{{ item.created_at|date:"j M Y" }}</dd></div>
+                </dl>
+            </div>
+
+            <div class="rc-panel">
+                <h2 class="rc-panel-title">Description</h2>
+                <p class="rc-detail-desc mb-0">{{ item.description }}</p>
+            </div>
+
+            {% block item_actions %}
+            {% if is_owner and not item.is_archived %}
+            <div class="rc-panel">
+                <h2 class="rc-panel-title">Your listing</h2>
+                <div class="rc-actions">
+                    {% if item.status == 'available' %}
+                    <a class="btn btn-primary rc-btn" href="{% url 'core:item_edit' item.pk %}">Edit</a>
+                    {% endif %}
+                    {% if item.status == 'available' or item.status == 'given' %}
+                    <a class="btn rc-btn-danger" href="{% url 'core:item_delete' item.pk %}">Delete</a>
+                    {% endif %}
+                    <a class="btn rc-btn-outline" href="{% url 'core:my_items' %}">My items</a>
+                </div>
+            </div>
+            {% endif %}
+            {% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

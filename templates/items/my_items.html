@@ -1,0 +1,73 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}My items | ReCircle{% endblock %}
+{% block page_title %}My items{% endblock %}
+{% block page_lead %}Everything you have listed on ReCircle.{% endblock %}
+{% block page_actions %}
+    <a class="btn btn-primary rc-btn" href="{% url 'core:item_create' %}">{% include 'components/_icon.html' with name='plus' %}Add item</a>
+{% endblock %}
+
+{% block app_content %}
+<form class="rc-filter-bar" method="get" aria-label="Filter my items">
+    <div>
+        <label for="my-status">Status</label>
+        <select class="form-select" id="my-status" name="status" data-autosubmit>
+            <option value="">All statuses</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="rc-filter-buttons">
+        <button class="btn btn-primary rc-btn" type="submit">Apply</button>
+        <a class="btn rc-btn-outline" href="{% url 'core:my_items' %}">Clear</a>
+    </div>
+</form>
+
+{% if page_obj.object_list %}
+<div class="rc-table-wrap">
+    <table class="table rc-table">
+        <thead>
+            <tr><th scope="col">Item</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Condition</th><th scope="col">Status</th><th scope="col">Added</th><th scope="col">Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for item in page_obj %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        {% include 'components/_item_image.html' with item=item css='rc-thumb' %}
+                        <div>
+                            <a href="{% url 'core:item_detail' item.pk %}"><strong>{{ item.title }}</strong></a>
+                            {% if item.pending_count %}<div class="rc-muted">{{ item.pending_count }} pending request{{ item.pending_count|pluralize }}</div>{% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td>{{ item.category.name }}</td>
+                <td>{{ item.get_sharing_type_display }}</td>
+                <td>{{ item.get_condition_display }}</td>
+                <td>{% include 'components/_status_badge.html' with value=item.status label=item.get_status_display %}</td>
+                <td class="rc-muted">{{ item.created_at|date:"j M Y" }}</td>
+                <td>
+                    <div class="rc-actions">
+                        <a class="btn rc-btn-outline btn-sm" href="{% url 'core:item_detail' item.pk %}">View</a>
+                        {% if item.status == 'available' %}
+                        <a class="btn rc-btn-outline btn-sm" href="{% url 'core:item_edit' item.pk %}">Edit</a>
+                        {% endif %}
+                        {% if item.status == 'available' or item.status == 'given' %}
+                        <a class="btn rc-btn-danger btn-sm" href="{% url 'core:item_delete' item.pk %}">Delete</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'components/_pagination.html' with page=page_obj %}
+{% elif status %}
+    {% include 'components/_empty_state.html' with title='No items with this status' text='Try another status filter.' %}
+{% else %}
+    {% url 'core:item_create' as add_url %}
+    {% include 'components/_empty_state.html' with title="You haven't listed anything yet" text='Books, calculators, stationery: list something another student could use.' action_url=add_url action_label='Add your first item' %}
+{% endif %}
+{% endblock %}
