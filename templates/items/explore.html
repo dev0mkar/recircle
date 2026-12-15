@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Explore resources | ReCircle{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container rc-page">
+    <header class="rc-page-head">
+        <div>
+            <p class="rc-dash-eyebrow">Explore</p>
+            <h1 class="rc-page-title">Available resources</h1>
+            <p class="rc-dash-lead">Books, calculators, stationery and more, shared by students on campus.</p>
+        </div>
+        {% if request.current_user and not request.current_user.is_admin %}
+        <div class="rc-page-actions">
+            <a class="btn btn-primary rc-btn" href="{% url 'core:item_create' %}">List an item</a>
+        </div>
+        {% endif %}
+    </header>
+
+    <form class="rc-filter-bar" method="get" role="search" aria-label="Search and filter items">
+        <div class="rc-filter-search">
+            <label for="{{ form.q.id_for_label }}">Search</label>
+            {{ form.q }}
+        </div>
+        <div><label for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}</div>
+        <div><label for="{{ form.sharing_type.id_for_label }}">Sharing type</label>{{ form.sharing_type }}</div>
+        <div><label for="{{ form.condition.id_for_label }}">Condition</label>{{ form.condition }}</div>
+        <div><label for="{{ form.sort.id_for_label }}">Sort</label>{{ form.sort }}</div>
+        <div class="rc-filter-buttons">
+            <button class="btn btn-primary rc-btn" type="submit">Search</button>
+            {% if has_filters %}<a class="btn rc-btn-outline" href="{% url 'core:explore' %}">Clear filters</a>{% endif %}
+        </div>
+    </form>
+
+    {% if page_obj.object_list %}
+        <p class="rc-result-count">{{ page_obj.paginator.count }} item{{ page_obj.paginator.count|pluralize }} found</p>
+        <div class="rc-item-grid">
+            {% for item in page_obj %}
+                {% include 'components/_item_card.html' with item=item %}
+            {% endfor %}
+        </div>
+        {% include 'components/_pagination.html' with page=page_obj %}
+    {% elif has_filters %}
+        {% url 'core:explore' as explore_url %}
+        {% include 'components/_empty_state.html' with title='No items match your search' text='Try other keywords or clear some filters.' action_url=explore_url action_label='Clear filters' %}
+    {% else %}
+        {% include 'components/_empty_state.html' with title='Nothing is listed yet' text='Be the first to share a resource with your campus.' %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/app.js' %}" defer></script>
+{% endblock %}

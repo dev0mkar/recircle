@@ -22,6 +22,28 @@ def visible_items():
     return Item.objects.filter(is_archived=False, owner__is_active=True)
 
 
+def search_available_items(*, query=None, category=None, sharing_type=None, condition=None, sort="newest"):
+    """
+    Explore page ka QuerySet. Sirf available items. Q objects se title YA
+    description mein keyword dhoondhte hain. ORM parameters escape karta hai,
+    isliye user ka text SQL injection nahi kar sakta.
+    select_related: owner aur category ek hi JOIN query mein aa jaate hain
+    (warna har card ke liye alag query = N+1 problem).
+    """
+    items = visible_items().filter(status=Item.Status.AVAILABLE).select_related("owner", "category")
+    if query:
+        for word in query.split()[:5]:
+            items = items.filter(Q(title__icontains=word) | Q(description__icontains=word))
+    if category:
+        items = items.filter(category=category)
+    if sharing_type:
+        items = items.filter(sharing_type=sharing_type)
+    if condition:
+        items = items.filter(condition=condition)
+    ordering = "created_at" if sort == "oldest" else "-created_at"
+    return items.order_by(ordering, "-item_id" if ordering.startswith("-") else "item_id")
+
+
 def create_item(form, owner):
     """
     Owner hamesha logged-in user (request.current_user) hota hai aur status

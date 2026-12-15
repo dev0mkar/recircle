@@ -247,3 +247,41 @@ class ItemForm(forms.ModelForm):
         if isinstance(image, UploadedFile):
             validate_item_image(image)
         return image
+
+
+# ---------------------------------------------------------------------------
+# Explore filters (GET form)
+# ---------------------------------------------------------------------------
+
+class ExploreFilterForm(forms.Form):
+    """
+    Search/filter values URL (GET) se aate hain. Galat value (jaise
+    ?sharing_type=xyz) par form invalid hota hai aur woh filter ignore hota hai;
+    page crash nahi hota.
+    """
+
+    SORT_CHOICES = [("newest", "Newest first"), ("oldest", "Oldest first")]
+
+    q = forms.CharField(required=False, max_length=100, label="Search")
+    category = forms.ModelChoiceField(queryset=Category.objects.none(), required=False,
+                                      empty_label="All categories")
+    sharing_type = forms.ChoiceField(required=False, label="Sharing type",
+                                     choices=[("", "All types")] + Item.SharingType.choices)
+    condition = forms.ChoiceField(required=False, choices=[("", "Any condition")] + Item.Condition.choices)
+    sort = forms.ChoiceField(required=False, choices=SORT_CHOICES)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["category"].queryset = Category.objects.filter(is_active=True).order_by("name")
+        for name, field in self.fields.items():
+            css = "form-select" if isinstance(field, (forms.ChoiceField, forms.ModelChoiceField)) else "form-control"
+            field.widget.attrs["class"] = css
+            if css == "form-select":
+                field.widget.attrs["data-autosubmit"] = ""
+        self.fields["q"].widget.attrs.update({"placeholder": "Title or description", "type": "search"})
+
+    def value(self, name):
+        """Valid cleaned value, ya invalid/missing ho to None."""
+        if not hasattr(self, "cleaned_data"):
+            self.is_valid()
+        return self.cleaned_data.get(name) if name not in self.errors else None

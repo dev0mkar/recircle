@@ -10,6 +10,7 @@
         <li><a class="rc-side-link{% if 'admin_categor' in url_name %} active{% endif %}" href="{% url 'core:admin_categories' %}">{% include 'components/_icon.html' with name='tag' %}Categories</a></li>
         {% else %}
         <li><a class="rc-side-link{% if url_name == 'dashboard' %} active{% endif %}" href="{% url 'core:dashboard' %}"{% if url_name == 'dashboard' %} aria-current="page"{% endif %}>{% include 'components/_icon.html' with name='grid' %}Dashboard</a></li>
+        <li><a class="rc-side-link" href="{% url 'core:explore' %}">{% include 'components/_icon.html' with name='search' %}Explore</a></li>
         <li><a class="rc-side-link{% if url_name == 'item_create' %} active{% endif %}" href="{% url 'core:item_create' %}">{% include 'components/_icon.html' with name='plus' %}Add item</a></li>
         <li><a class="rc-side-link{% if url_name == 'my_items' or url_name == 'item_edit' or url_name == 'item_delete' %} active{% endif %}" href="{% url 'core:my_items' %}">{% include 'components/_icon.html' with name='box' %}My items</a></li>
         {% endif %}

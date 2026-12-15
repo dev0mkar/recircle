@@ -7,6 +7,7 @@ app_name = 'core'
 urlpatterns = [
     # Public
     path('', public.home, name='home'),
+    path('explore/', public.explore, name='explore'),
     path('items/<int:item_id>/', public.item_detail, name='item_detail'),
 
     # Authentication

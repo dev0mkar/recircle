@@ -1,0 +1,15 @@
+{# Usage: {% include 'components/_item_card.html' with item=item %} — owner ka sirf naam dikhta hai, email nahi #}
+<article class="rc-item-card">
+    {% include 'components/_item_image.html' with item=item css='rc-item-card-img' %}
+    <div class="rc-item-card-body">
+        <p class="rc-item-card-meta">{{ item.category.name }}</p>
+        <h2 class="rc-item-card-title">{{ item.title }}</h2>
+        <div class="rc-badge-row">
+            <span class="rc-badge rc-badge--type">{{ item.get_sharing_type_display }}</span>
+            <span class="rc-badge">{{ item.get_condition_display }}</span>
+            {% include 'components/_status_badge.html' with value=item.status label=item.get_status_display %}
+        </div>
+        <p class="rc-item-card-meta">Shared by {{ item.owner.name }}</p>
+        <a class="btn rc-btn-outline btn-sm" href="{% url 'core:item_detail' item.pk %}" aria-label="View details of {{ item.title }}">View details</a>
+    </div>
+</article>

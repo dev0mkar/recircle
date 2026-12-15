@@ -41,8 +41,9 @@
                                {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
                         </li>
                         <li class="nav-item">
-                            <!-- PLACEHOLDER: Explore page abhi bana nahi hai -->
-                            <a class="nav-link rc-nav-link" href="#" data-placeholder="explore">Explore</a>
+                            <a class="nav-link rc-nav-link {% if request.resolver_match.url_name == 'explore' %}active{% endif %}"
+                               href="{% url 'core:explore' %}"
+                               {% if request.resolver_match.url_name == 'explore' %}aria-current="page"{% endif %}>Explore</a>
                         </li>
                         {% if request.current_user %}
                         <li class="nav-item">
@@ -112,8 +113,7 @@
                     <h2 id="rc-footer-platform" class="rc-footer-title">Platform</h2>
                     <ul class="list-unstyled rc-footer-links">
                         <li><a href="{% url 'core:home' %}">Home</a></li>
-                        <!-- PLACEHOLDER: Explore page abhi bana nahi hai -->
-                        <li><a href="#" data-placeholder="explore">Explore items</a></li>
+                        <li><a href="{% url 'core:explore' %}">Explore items</a></li>
                         <li><a href="{% url 'core:home' %}#how-it-works">How it works</a></li>
                     </ul>
                 </nav>
