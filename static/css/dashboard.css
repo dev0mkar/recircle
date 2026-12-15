@@ -112,3 +112,554 @@
     border-bottom-color: var(--color-border);
     white-space: nowrap;
 }
+
+/* ==========================================================================
+   App layout (logged-in pages): sidebar + main column
+   ========================================================================== */
+
+.rc-app {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+}
+
+.rc-sidebar {
+    position: sticky;
+    top: 1.5rem;
+}
+
+.rc-side-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rc-side-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rc-side-link:hover,
+.rc-side-link:focus-visible {
+    color: var(--color-text);
+    background-color: var(--color-peach);
+}
+
+.rc-side-link.active {
+    color: var(--color-text);
+    background-color: var(--color-card);
+    border-color: var(--color-border);
+}
+
+.rc-side-link:focus-visible {
+    outline: 2px solid var(--color-primary-hover);
+    outline-offset: 2px;
+}
+
+.rc-side-button {
+    text-align: left;
+    cursor: pointer;
+}
+
+.rc-icon {
+    flex-shrink: 0;
+}
+
+/* Mobile/tablet: sidebar becomes a horizontal scrolling strip */
+@media (max-width: 991.98px) {
+    .rc-app {
+        padding-top: 1.25rem;
+    }
+
+    .rc-sidebar {
+        position: static;
+        margin: 0 -0.75rem;
+        padding: 0 0.75rem 0.5rem;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .rc-side-list {
+        flex-direction: row;
+    }
+
+    .rc-side-link {
+        white-space: nowrap;
+    }
+}
+
+/* ---------- Page header ---------- */
+
+.rc-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.rc-page-title {
+    margin-bottom: 0.25rem;
+    font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+}
+
+.rc-page-head .rc-dash-eyebrow:empty,
+.rc-page-head .rc-dash-lead:empty {
+    display: none;
+}
+
+.rc-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.rc-section-gap {
+    margin-top: 1.5rem;
+}
+
+/* ---------- Stat tiles ---------- */
+
+.rc-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+}
+
+.rc-stat {
+    padding: 1rem 1.25rem;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.rc-stat .rc-dash-stat-value {
+    font-size: 1.75rem;
+    line-height: 1.2;
+}
+
+/* ---------- Badges ---------- */
+
+.rc-badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-text-secondary);
+    background-color: var(--color-card);
+    white-space: nowrap;
+}
+
+.rc-badge--available,
+.rc-badge--completed,
+.rc-badge--active { color: #2F5D3A; background-color: #E6F1E4; border-color: #C9DFC4; }
+.rc-badge--reserved,
+.rc-badge--pending { color: #7A4B12; background-color: var(--color-peach); border-color: #F0CDA6; }
+.rc-badge--accepted,
+.rc-badge--lent { color: #234B6B; background-color: #E3EEF7; border-color: #C5D9EA; }
+.rc-badge--given { color: #5B4A3A; background-color: #F1ECE6; }
+.rc-badge--rejected,
+.rc-badge--overdue,
+.rc-badge--inactive { color: #8A2E1F; background-color: #FDE2DC; border-color: #F2C3B7; }
+.rc-badge--cancelled,
+.rc-badge--archived { color: #6B6259; background-color: #F3F0EC; }
+.rc-badge--type { color: var(--color-text); background-color: var(--color-peach); border-color: #F0CDA6; }
+
+/* ---------- Tables ---------- */
+
+.rc-table-wrap {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.rc-table {
+    --bs-table-bg: transparent;
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+.rc-table th {
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    border-bottom-color: var(--color-border);
+    white-space: nowrap;
+}
+
+.rc-table td {
+    padding: 0.75rem 1rem;
+    color: var(--color-text);
+    vertical-align: middle;
+    border-bottom-color: var(--color-border);
+}
+
+.rc-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.rc-table a {
+    color: var(--color-text);
+}
+
+.rc-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-peach);
+}
+
+.rc-muted {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+}
+
+.rc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.rc-actions form {
+    margin: 0;
+}
+
+.rc-btn-danger {
+    --bs-btn-color: #8A2E1F;
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: #F2C3B7;
+    --bs-btn-hover-color: #8A2E1F;
+    --bs-btn-hover-bg: #FDE2DC;
+    --bs-btn-hover-border-color: #E3A595;
+    --bs-btn-active-bg: #FDE2DC;
+    --bs-btn-active-color: #8A2E1F;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+/* ---------- Empty state ---------- */
+
+.rc-empty {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    background-color: var(--color-card);
+    border: 1px dashed var(--color-border);
+    border-radius: 12px;
+}
+
+.rc-empty-title {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.rc-empty-text {
+    margin-bottom: 1rem;
+    color: var(--color-text-secondary);
+}
+
+.rc-empty-text:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- Pagination ---------- */
+
+.rc-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.rc-pagination-info {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+}
+
+/* ---------- Forms ---------- */
+
+.rc-form-panel {
+    max-width: 720px;
+}
+
+.rc-form-field {
+    margin-bottom: 1.125rem;
+}
+
+.rc-form-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.rc-optional {
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
+
+.rc-form-help {
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+}
+
+.rc-app .form-control,
+.rc-app .form-select,
+.rc-page .form-control,
+.rc-page .form-select {
+    border-color: var(--color-border);
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    color: var(--color-text);
+}
+
+.rc-app .form-control:focus,
+.rc-app .form-select:focus,
+.rc-page .form-control:focus,
+.rc-page .form-select:focus {
+    border-color: var(--color-primary-hover);
+    box-shadow: 0 0 0 3px rgba(243, 183, 124, 0.3);
+}
+
+.rc-field-error {
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+    color: #A33A26;
+}
+
+.rc-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+/* ---------- Filter bar (explore + admin lists) ---------- */
+
+.rc-filter-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.rc-filter-bar .rc-filter-search {
+    grid-column: span 2;
+}
+
+@media (max-width: 575.98px) {
+    .rc-filter-bar .rc-filter-search {
+        grid-column: auto;
+    }
+}
+
+.rc-filter-bar label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+}
+
+.rc-filter-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.rc-result-count {
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+}
+
+/* ---------- Item cards (explore, dashboard) ---------- */
+
+.rc-item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.25rem;
+}
+
+.rc-item-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    transition: border-color 0.15s ease;
+}
+
+.rc-item-card:hover {
+    border-color: var(--color-primary-hover);
+}
+
+.rc-item-card-img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background-color: var(--color-peach);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.rc-item-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+}
+
+.rc-item-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.rc-item-card-meta {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+}
+
+.rc-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.rc-item-card .rc-btn,
+.rc-item-card .rc-btn-outline {
+    margin-top: auto;
+}
+
+/* ---------- Item details ---------- */
+
+.rc-detail-img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background-color: var(--color-peach);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.rc-detail-desc {
+    white-space: pre-line;
+    color: var(--color-text);
+}
+
+.rc-panel {
+    padding: 1.5rem;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.rc-panel + .rc-panel {
+    margin-top: 1rem;
+}
+
+.rc-panel-title {
+    margin-bottom: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+/* ---------- Simple CSS bar chart (reports) ---------- */
+
+.rc-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rc-bar-row {
+    display: grid;
+    grid-template-columns: minmax(90px, 160px) 1fr 40px;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+}
+
+.rc-bar-label {
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.rc-bar-track {
+    height: 10px;
+    background-color: var(--color-peach);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.rc-bar-fill {
+    height: 100%;
+    background-color: var(--color-primary-hover);
+    border-radius: 999px;
+}
+
+.rc-bar-value {
+    text-align: right;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+/* ---------- Public pages (explore, item details, errors) ---------- */
+
+.rc-page {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+}
+
+.rc-error {
+    padding: 5rem 0;
+    text-align: center;
+}
+
+.rc-error-code {
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-primary-hover);
+}

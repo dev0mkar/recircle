@@ -1,42 +1,20 @@
-{% extends 'base.html' %}
-{% load static %}
+{% extends 'layouts/app.html' %}
 
 {% block title %}Dashboard | ReCircle{% endblock %}
+{% block page_eyebrow %}Student dashboard{% endblock %}
+{% block page_title %}Hi, {{ request.current_user.name }}{% endblock %}
+{% block page_lead %}Your ReCircle account is ready.{% endblock %}
 
-{% block extra_head %}
-    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
-{% endblock %}
-
-{% block content %}
+{% block app_content %}
 {% with user=request.current_user %}
-<section class="rc-dash" aria-labelledby="rc-dash-title">
-    <div class="container">
-        <header class="rc-dash-head">
-            <p class="rc-dash-eyebrow">Student dashboard</p>
-            <h1 id="rc-dash-title" class="rc-dash-title">Hi, {{ user.name }}</h1>
-            <p class="rc-dash-lead">Your ReCircle account is ready. Sharing features will appear here as they launch.</p>
-        </header>
-
-        <div class="row g-4">
-            <div class="col-lg-6">
-                <div class="rc-dash-panel">
-                    <h2 class="rc-dash-panel-title">Your account</h2>
-                    <dl class="rc-dash-details">
-                        <div><dt>Name</dt><dd>{{ user.name }}</dd></div>
-                        <div><dt>Username</dt><dd>@{{ user.username }}</dd></div>
-                        <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
-                        <div><dt>Member since</dt><dd>{{ user.created_at|date:"j M Y" }}</dd></div>
-                    </dl>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="rc-dash-panel">
-                    <h2 class="rc-dash-panel-title">Your items</h2>
-                    <p class="rc-dash-empty">You haven't shared anything yet. Donating, exchanging and lending will be available soon.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+<div class="rc-panel">
+    <h2 class="rc-panel-title">Your account</h2>
+    <dl class="rc-dash-details">
+        <div><dt>Name</dt><dd>{{ user.name }}</dd></div>
+        <div><dt>Username</dt><dd>@{{ user.username }}</dd></div>
+        <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+        <div><dt>Member since</dt><dd>{{ user.created_at|date:"j M Y" }}</dd></div>
+    </dl>
+</div>
 {% endwith %}
 {% endblock %}

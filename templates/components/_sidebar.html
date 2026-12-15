@@ -1,0 +1,21 @@
+{% comment %}
+    Sidebar: student aur admin ke alag links. Active link url_name se pata
+    chalta hai. Mobile par ye horizontal scroll strip ban jaata hai (CSS).
+{% endcomment %}
+{% with url_name=request.resolver_match.url_name %}
+<nav class="rc-sidebar" aria-label="{% if request.current_user.is_admin %}Admin{% else %}Account{% endif %} navigation">
+    <ul class="rc-side-list">
+        {% if request.current_user.is_admin %}
+        <li><a class="rc-side-link{% if url_name == 'admin_dashboard' %} active{% endif %}" href="{% url 'core:admin_dashboard' %}"{% if url_name == 'admin_dashboard' %} aria-current="page"{% endif %}>{% include 'components/_icon.html' with name='grid' %}Dashboard</a></li>
+        {% else %}
+        <li><a class="rc-side-link{% if url_name == 'dashboard' %} active{% endif %}" href="{% url 'core:dashboard' %}"{% if url_name == 'dashboard' %} aria-current="page"{% endif %}>{% include 'components/_icon.html' with name='grid' %}Dashboard</a></li>
+        {% endif %}
+        <li>
+            <form method="post" action="{% url 'core:logout' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="rc-side-link rc-side-button">{% include 'components/_icon.html' with name='logout' %}Logout</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+{% endwith %}

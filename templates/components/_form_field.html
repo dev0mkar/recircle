@@ -1,0 +1,17 @@
+{% comment %}
+    Ek Django form field: label, input, help text aur errors.
+    Usage: {% include 'components/_form_field.html' with field=form.title %}
+{% endcomment %}
+<div class="rc-form-field">
+    {% if field.widget_type == 'checkbox' %}
+        <div class="form-check">
+            {{ field }}
+            <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        </div>
+    {% else %}
+        <label class="rc-form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="rc-optional">(optional)</span>{% endif %}</label>
+        {{ field }}
+    {% endif %}
+    {% if field.help_text %}<p class="rc-form-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+    {% for error in field.errors %}<p class="rc-field-error">{{ error }}</p>{% endfor %}
+</div>

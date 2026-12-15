@@ -1,0 +1,6 @@
+{# Usage: {% include 'components/_empty_state.html' with title='...' text='...' action_url=... action_label='...' %} #}
+<div class="rc-empty">
+    <p class="rc-empty-title">{{ title }}</p>
+    {% if text %}<p class="rc-empty-text">{{ text }}</p>{% endif %}
+    {% if action_url %}<a class="btn btn-primary rc-btn btn-sm" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>

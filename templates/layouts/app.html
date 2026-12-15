@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% comment %}
+    Logged-in pages ka shared layout: left side par sidebar, right side par
+    page header + content. Child templates ye blocks bharte hain:
+      page_title   -> <h1> text
+      page_eyebrow -> small label above the title (optional)
+      page_lead    -> one-line description (optional)
+      page_actions -> buttons on the right of the header (optional)
+      app_content  -> main content
+{% endcomment %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container rc-app">
+    <div class="row g-4">
+        <aside class="col-lg-3 col-xl-2">
+            {% include 'components/_sidebar.html' %}
+        </aside>
+        <div class="col-lg-9 col-xl-10 rc-app-main">
+            <header class="rc-page-head">
+                <div>
+                    <p class="rc-dash-eyebrow">{% block page_eyebrow %}{% endblock %}</p>
+                    <h1 class="rc-page-title">{% block page_title %}{% endblock %}</h1>
+                    <p class="rc-dash-lead">{% block page_lead %}{% endblock %}</p>
+                </div>
+                <div class="rc-page-actions">{% block page_actions %}{% endblock %}</div>
+            </header>
+            {% block app_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/app.js' %}" defer></script>
+{% endblock %}

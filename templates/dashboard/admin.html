@@ -1,68 +1,40 @@
-{% extends 'base.html' %}
-{% load static %}
+{% extends 'layouts/app.html' %}
 
 {% block title %}Admin dashboard | ReCircle{% endblock %}
+{% block page_eyebrow %}Admin dashboard{% endblock %}
+{% block page_title %}Hi, {{ request.current_user.name }}{% endblock %}
+{% block page_lead %}An overview of ReCircle members.{% endblock %}
 
-{% block extra_head %}
-    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
-{% endblock %}
+{% block app_content %}
+<div class="rc-stat-grid">
+    <div class="rc-stat"><p class="rc-dash-stat-label">Total members</p><p class="rc-dash-stat-value">{{ total_users }}</p></div>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Active accounts</p><p class="rc-dash-stat-value">{{ active_users }}</p></div>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Admins</p><p class="rc-dash-stat-value">{{ admin_count }}</p></div>
+</div>
 
-{% block content %}
-<section class="rc-dash" aria-labelledby="rc-dash-title">
-    <div class="container">
-        <header class="rc-dash-head">
-            <p class="rc-dash-eyebrow">Admin dashboard</p>
-            <h1 id="rc-dash-title" class="rc-dash-title">Hi, {{ request.current_user.name }}</h1>
-            <p class="rc-dash-lead">An overview of ReCircle members.</p>
-        </header>
-
-        <div class="row g-4 mb-4">
-            <div class="col-sm-4">
-                <div class="rc-dash-panel rc-dash-stat">
-                    <p class="rc-dash-stat-label">Total members</p>
-                    <p class="rc-dash-stat-value">{{ total_users }}</p>
-                </div>
-            </div>
-            <div class="col-sm-4">
-                <div class="rc-dash-panel rc-dash-stat">
-                    <p class="rc-dash-stat-label">Active accounts</p>
-                    <p class="rc-dash-stat-value">{{ active_users }}</p>
-                </div>
-            </div>
-            <div class="col-sm-4">
-                <div class="rc-dash-panel rc-dash-stat">
-                    <p class="rc-dash-stat-label">Admins</p>
-                    <p class="rc-dash-stat-value">{{ admin_count }}</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="rc-dash-panel">
-            <h2 class="rc-dash-panel-title">Recent sign-ups</h2>
-            {% if recent_users %}
-            <div class="table-responsive">
-                <table class="table rc-dash-table mb-0">
-                    <thead>
-                        <tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Joined</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for member in recent_users %}
-                        <tr>
-                            <td>{{ member.name }}</td>
-                            <td>@{{ member.username }}</td>
-                            <td>{{ member.email }}</td>
-                            <td>{% if member.is_admin %}Admin{% else %}Student{% endif %}</td>
-                            <td>{% if member.is_active %}Active{% else %}Inactive{% endif %}</td>
-                            <td>{{ member.created_at|date:"j M Y" }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <p class="rc-dash-empty">No members yet.</p>
-            {% endif %}
-        </div>
+<div class="rc-panel rc-section-gap">
+    <h2 class="rc-panel-title">Recent sign-ups</h2>
+    {% if recent_users %}
+    <div class="table-responsive">
+        <table class="table rc-table">
+            <thead>
+                <tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Joined</th></tr>
+            </thead>
+            <tbody>
+                {% for member in recent_users %}
+                <tr>
+                    <td>{{ member.name }}</td>
+                    <td>@{{ member.username }}</td>
+                    <td>{% if member.is_admin %}Admin{% else %}Student{% endif %}</td>
+                    <td>{% if member.is_active %}Active{% else %}Inactive{% endif %}</td>
+                    <td>{{ member.created_at|date:"j M Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-</section>
+    {% else %}
+    <p class="rc-dash-empty">No members yet.</p>
+    {% endif %}
+</div>
 {% endblock %}
