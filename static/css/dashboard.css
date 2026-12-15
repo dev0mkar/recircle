@@ -122,6 +122,13 @@
     padding-bottom: 4rem;
 }
 
+/* Flex columns default to min-width:auto, so the long sidebar strip on mobile
+   would stretch the page wider than the screen. min-width:0 lets the strip
+   scroll inside its own box instead. */
+.rc-app > .row > * {
+    min-width: 0;
+}
+
 .rc-sidebar {
     position: sticky;
     top: 1.5rem;
