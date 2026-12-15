@@ -1,13 +1,21 @@
 from django.urls import path
-from . import views
+
+from core.views import admin_panel, auth, public, student
 
 app_name = 'core'
 
 urlpatterns = [
-    path('', views.home, name='home'),
-    path('login/', views.login_view, name='login'),
-    path('register/', views.register_view, name='register'),
-    path('logout/', views.logout_view, name='logout'),
-    path('dashboard/', views.dashboard, name='dashboard'),
-    path('dashboard/admin/', views.admin_dashboard, name='admin_dashboard'),
+    # Public
+    path('', public.home, name='home'),
+
+    # Authentication
+    path('login/', auth.login_view, name='login'),
+    path('register/', auth.register_view, name='register'),
+    path('logout/', auth.logout_view, name='logout'),
+
+    # Student
+    path('dashboard/', student.dashboard, name='dashboard'),
+
+    # Admin panel
+    path('dashboard/admin/', admin_panel.admin_dashboard, name='admin_dashboard'),
 ]

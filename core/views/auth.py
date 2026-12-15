@@ -5,14 +5,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
-from core.decorators import admin_required, guest_only, login_required
+from core.decorators import guest_only
 from core.forms import LoginForm, RegistrationForm
-from core.models import User
 from core.services import auth_service
-
-
-def home(request):
-    return render(request, "home.html")
 
 
 # ---------------------------------------------------------------------------
@@ -81,28 +76,3 @@ def logout_view(request):
     auth_service.logout_user(request)
     messages.info(request, "You have been logged out.")
     return redirect("core:home")
-
-
-# ---------------------------------------------------------------------------
-# Dashboards
-# ---------------------------------------------------------------------------
-
-@never_cache
-@login_required
-def dashboard(request):
-    if request.current_user.is_admin:
-        return redirect("core:admin_dashboard")
-    return render(request, "dashboard/student.html")
-
-
-@never_cache
-@admin_required
-def admin_dashboard(request):
-    users = User.objects.all()
-    context = {
-        "total_users": users.count(),
-        "active_users": users.filter(is_active=True).count(),
-        "admin_count": users.filter(is_admin=True).count(),
-        "recent_users": users.order_by("-created_at")[:10],
-    }
-    return render(request, "dashboard/admin.html", context)
