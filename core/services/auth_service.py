@@ -44,11 +44,11 @@ def session_auth_hash(user):
 # Counter pehli galti se 15 minute baad apne aap expire ho jaata hai. Account
 # kabhi permanently lock nahi hota. Sahi login par account counter saaf hota hai.
 #
-# LIMITATION: settings mein CACHES set nahi hai, isliye Django ka default
-# LocMemCache use hota hai. Wo har process ki apni memory hai: production mein
-# kai workers (gunicorn -w 4 etc.) chalein to har worker alag ginta hai, aur
-# restart par counters mit jaate hain. Production mein Redis/Memcached jaisa
-# shared cache configure karna chahiye.
+# LIMITATION: REDIS_URL set na ho to Django ka default LocMemCache use hota
+# hai. Wo har process ki apni memory hai: production mein kai workers
+# (gunicorn -w 3 etc.) chalein to har worker alag ginta hai, aur restart par
+# counters mit jaate hain. Production mein REDIS_URL set karo (settings.py
+# tab RedisCache configure karta hai), taaki sab workers ek hi counter dekhein.
 # ---------------------------------------------------------------------------
 
 LOGIN_WINDOW_SECONDS = 15 * 60
