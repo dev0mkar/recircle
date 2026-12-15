@@ -1,0 +1,6 @@
+# Production server extras (Linux). Install with:
+#   pip install -r requirements-prod.txt
+# Gunicorn does not run on Windows; use `python manage.py runserver` locally.
+-r requirements.txt
+gunicorn==27.0.1
+redis==8.2.1
