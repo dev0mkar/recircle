@@ -1,0 +1,84 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}Request #{{ req.pk }} | ReCircle{% endblock %}
+{% block page_eyebrow %}{% if is_owner %}Received request{% else %}Your request{% endif %} · {{ req.get_sharing_type_display }}{% endblock %}
+{% block page_title %}{{ req.item.title }}{% endblock %}
+{% block page_actions %}
+    <a class="btn rc-btn-outline" href="{% if is_owner %}{% url 'core:received_requests' %}{% else %}{% url 'core:sent_requests' %}{% endif %}">Back to requests</a>
+{% endblock %}
+
+{% block app_content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="rc-panel">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="rc-panel-title mb-0">Request status</h2>
+                {% include 'requests/_status.html' with req=req %}
+            </div>
+
+            {% if req.status == 'pending' %}
+                <p>{% if is_owner %}{{ req.requester.name }} is waiting for your answer.{% else %}Waiting for {{ req.item.owner.name }} to accept or reject.{% endif %}</p>
+            {% elif req.status == 'accepted' and not req.handed_over_at %}
+                <p>Accepted. {% if req.sharing_type == 'exchange' %}Both items are{% else %}The item is{% endif %} reserved.
+                   {% if is_owner %}Meet on campus, then confirm the {% if req.sharing_type == 'lend' %}loan{% else %}handover{% endif %} here.{% else %}Arrange a time with {{ req.item.owner.name }} to collect it.{% endif %}</p>
+            {% elif req.is_overdue %}
+                <p><strong>This loan is overdue.</strong> It was due back on {{ req.return_date|date:"j M Y" }}.</p>
+            {% elif req.is_active_loan %}
+                <p>On loan to {{ req.requester.name }}. Due back on {{ req.return_date|date:"j M Y" }}.</p>
+            {% elif req.status == 'completed' %}
+                <p>{% if req.sharing_type == 'lend' %}Returned on {{ req.returned_at|date:"j M Y" }}.{% elif req.sharing_type == 'exchange' %}Exchange completed on {{ req.completed_at|date:"j M Y" }}.{% else %}Donation completed on {{ req.completed_at|date:"j M Y" }}.{% endif %}</p>
+            {% elif req.status == 'rejected' %}
+                <p>This request was not accepted.</p>
+            {% elif req.status == 'cancelled' %}
+                <p>This request was cancelled.</p>
+            {% endif %}
+
+            {% include 'requests/_actions.html' with req=req actions=actions %}
+        </div>
+
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Details</h2>
+            <dl class="rc-dash-details">
+                <div><dt>Item</dt><dd><a href="{% url 'core:item_detail' req.item.pk %}">{{ req.item.title }}</a></dd></div>
+                <div><dt>Owner</dt><dd>{{ req.item.owner.name }}</dd></div>
+                <div><dt>Requested by</dt><dd>{{ req.requester.name }}</dd></div>
+                {% if req.offered_item %}
+                <div><dt>Offered in exchange</dt><dd><a href="{% url 'core:item_detail' req.offered_item.pk %}">{{ req.offered_item.title }}</a></dd></div>
+                {% endif %}
+                {% if req.return_date %}
+                <div><dt>Return by</dt><dd>{{ req.return_date|date:"j M Y" }}</dd></div>
+                {% endif %}
+                {% if req.message %}
+                <div><dt>Message</dt><dd class="rc-detail-desc">{{ req.message }}</dd></div>
+                {% endif %}
+            </dl>
+        </div>
+
+        {% if req.status == 'accepted' or req.status == 'completed' %}
+        {# Contact sirf dono participants ko, aur sirf accept hone ke baad #}
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Contact</h2>
+            {% if is_owner %}
+                <p class="mb-0">{{ req.requester.name }}: <a href="mailto:{{ req.requester.email }}">{{ req.requester.email }}</a></p>
+            {% else %}
+                <p class="mb-0">{{ req.item.owner.name }}: <a href="mailto:{{ req.item.owner.email }}">{{ req.item.owner.email }}</a></p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-5">
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Timeline</h2>
+            <dl class="rc-dash-details">
+                <div><dt>Sent</dt><dd>{{ req.created_at|date:"j M Y, H:i" }}</dd></div>
+                {% if req.accepted_at %}<div><dt>Accepted</dt><dd>{{ req.accepted_at|date:"j M Y, H:i" }}</dd></div>{% endif %}
+                {% if req.handed_over_at %}<div><dt>{% if req.sharing_type == 'lend' %}Lent{% else %}Handed over{% endif %}</dt><dd>{{ req.handed_over_at|date:"j M Y, H:i" }}</dd></div>{% endif %}
+                {% if req.returned_at %}<div><dt>Returned</dt><dd>{{ req.returned_at|date:"j M Y, H:i" }}</dd></div>{% endif %}
+                {% if req.completed_at %}<div><dt>Completed</dt><dd>{{ req.completed_at|date:"j M Y, H:i" }}</dd></div>{% endif %}
+                {% if req.status == 'rejected' or req.status == 'cancelled' %}<div><dt>{{ req.get_status_display }}</dt><dd>{{ req.updated_at|date:"j M Y, H:i" }}</dd></div>{% endif %}
+            </dl>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -35,22 +35,59 @@
                 <p class="rc-detail-desc mb-0">{{ item.description }}</p>
             </div>
 
-            {% block item_actions %}
-            {% if is_owner and not item.is_archived %}
-            <div class="rc-panel">
-                <h2 class="rc-panel-title">Your listing</h2>
-                <div class="rc-actions">
-                    {% if item.status == 'available' %}
-                    <a class="btn btn-primary rc-btn" href="{% url 'core:item_edit' item.pk %}">Edit</a>
+            {% if is_owner %}
+                {% if not item.is_archived %}
+                <div class="rc-panel">
+                    <h2 class="rc-panel-title">Your listing</h2>
+                    {% if pending_count %}
+                        <p>{{ pending_count }} pending request{{ pending_count|pluralize }} for this item.
+                           <a href="{% url 'core:received_requests' %}?status=pending">Review requests</a></p>
                     {% endif %}
-                    {% if item.status == 'available' or item.status == 'given' %}
-                    <a class="btn rc-btn-danger" href="{% url 'core:item_delete' item.pk %}">Delete</a>
-                    {% endif %}
-                    <a class="btn rc-btn-outline" href="{% url 'core:my_items' %}">My items</a>
+                    <div class="rc-actions">
+                        {% if item.status == 'available' %}
+                        <a class="btn btn-primary rc-btn" href="{% url 'core:item_edit' item.pk %}">Edit</a>
+                        {% endif %}
+                        {% if item.status == 'available' or item.status == 'given' %}
+                        <a class="btn rc-btn-danger" href="{% url 'core:item_delete' item.pk %}">Delete</a>
+                        {% endif %}
+                        <a class="btn rc-btn-outline" href="{% url 'core:my_items' %}">My items</a>
+                    </div>
                 </div>
-            </div>
+                {% endif %}
+            {% elif not request.current_user %}
+                <div class="rc-panel">
+                    <h2 class="rc-panel-title">Interested?</h2>
+                    <p>Log in to send a request to {{ item.owner.name }}.</p>
+                    <a class="btn btn-primary rc-btn" href="{% url 'core:login' %}?next={{ request.path|urlencode }}">Log in to request</a>
+                </div>
+            {% elif active_request %}
+                <div class="rc-panel">
+                    <h2 class="rc-panel-title">Your request</h2>
+                    <p>You already have a {{ active_request.get_status_display|lower }} request for this item.</p>
+                    <a class="btn rc-btn-outline" href="{% url 'core:request_detail' active_request.pk %}">View your request</a>
+                </div>
+            {% elif request_block %}
+                <div class="rc-panel">
+                    <h2 class="rc-panel-title">{{ request_label }}</h2>
+                    <p class="mb-3">{{ request_block }}</p>
+                    {% if needs_exchange_item %}
+                    <a class="btn rc-btn-outline" href="{% url 'core:item_create' %}">List an item for exchange</a>
+                    {% endif %}
+                    <button class="btn btn-primary rc-btn" type="button" disabled>{{ request_label }}</button>
+                </div>
+            {% elif request_form %}
+                <div class="rc-panel">
+                    <h2 class="rc-panel-title">{{ request_label }}</h2>
+                    <form method="post" action="{% url 'core:request_create' item.pk %}" novalidate>
+                        {% csrf_token %}
+                        {% include 'components/_non_field_errors.html' with form=request_form %}
+                        {% if request_form.offered_item %}{% include 'components/_form_field.html' with field=request_form.offered_item %}{% endif %}
+                        {% if request_form.return_date %}{% include 'components/_form_field.html' with field=request_form.return_date %}{% endif %}
+                        {% include 'components/_form_field.html' with field=request_form.message %}
+                        <button class="btn btn-primary rc-btn" type="submit">{{ request_label }}</button>
+                    </form>
+                </div>
             {% endif %}
-            {% endblock %}
         </div>
     </div>
 </div>

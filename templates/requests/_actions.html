@@ -1,0 +1,44 @@
+{% comment %}
+    Request action buttons. `actions` = sharing_service.available_actions()
+    ka set. Har button POST + CSRF form hai. `next` diya ho to action ke baad
+    wahi page khulta hai (list pages ke liye).
+    Usage: {% include 'requests/_actions.html' with req=req actions=actions next=request.get_full_path %}
+{% endcomment %}
+{% if actions %}
+<div class="rc-actions">
+    {% if 'accept' in actions %}
+    <form method="post" action="{% url 'core:request_accept' req.pk %}"
+          data-confirm="Accept this request? {% if req.sharing_type == 'exchange' %}Both items{% else %}The item{% endif %} will be reserved and other pending requests for {% if req.sharing_type == 'exchange' %}them{% else %}it{% endif %} will be rejected.">
+        {% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn btn-primary rc-btn btn-sm" type="submit">Accept</button>
+    </form>
+    {% endif %}
+    {% if 'reject' in actions %}
+    <form method="post" action="{% url 'core:request_reject' req.pk %}" data-confirm="Reject this request?">
+        {% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn rc-btn-danger btn-sm" type="submit">Reject</button>
+    </form>
+    {% endif %}
+    {% if 'handover' in actions %}
+    <form method="post" action="{% url 'core:request_handover' req.pk %}"
+          data-confirm="{% if req.sharing_type == 'lend' %}Confirm you have lent the item to {{ req.requester.name }}?{% elif req.sharing_type == 'exchange' %}Confirm both items have been exchanged?{% else %}Confirm you have given the item to {{ req.requester.name }}?{% endif %}">
+        {% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn btn-primary rc-btn btn-sm" type="submit">
+            {% if req.sharing_type == 'lend' %}Confirm lent{% elif req.sharing_type == 'exchange' %}Confirm exchange{% else %}Confirm handover{% endif %}
+        </button>
+    </form>
+    {% endif %}
+    {% if 'return' in actions %}
+    <form method="post" action="{% url 'core:request_return' req.pk %}" data-confirm="Confirm the item has been returned to you?">
+        {% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn btn-primary rc-btn btn-sm" type="submit">Confirm returned</button>
+    </form>
+    {% endif %}
+    {% if 'cancel' in actions %}
+    <form method="post" action="{% url 'core:request_cancel' req.pk %}" data-confirm="Cancel this request?">
+        {% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn rc-btn-outline btn-sm" type="submit">Cancel</button>
+    </form>
+    {% endif %}
+</div>
+{% endif %}

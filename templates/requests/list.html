@@ -1,0 +1,76 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}{{ list_title }} | ReCircle{% endblock %}
+{% block page_title %}{{ list_title }}{% endblock %}
+{% block page_lead %}{% if is_sent %}Requests you have sent to other students.{% else %}Requests other students have sent for your items.{% endif %}{% endblock %}
+
+{% block app_content %}
+<form class="rc-filter-bar" method="get" aria-label="Filter requests">
+    <div>
+        <label for="req-status">Status</label>
+        <select class="form-select" id="req-status" name="status" data-autosubmit>
+            <option value="">All statuses</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="rc-filter-buttons">
+        <button class="btn btn-primary rc-btn" type="submit">Apply</button>
+        <a class="btn rc-btn-outline" href="{{ request.path }}">Clear</a>
+    </div>
+</form>
+
+{% if page_obj.object_list %}
+<div class="rc-table-wrap">
+    <table class="table rc-table">
+        <thead>
+            <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Type</th>
+                <th scope="col">{% if is_sent %}Owner{% else %}Requested by{% endif %}</th>
+                <th scope="col">Details</th>
+                <th scope="col">Status</th>
+                <th scope="col">Sent</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for req in page_obj %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        {% include 'components/_item_image.html' with item=req.item css='rc-thumb' %}
+                        <a href="{% url 'core:request_detail' req.pk %}"><strong>{{ req.item.title }}</strong></a>
+                    </div>
+                </td>
+                <td>{{ req.get_sharing_type_display }}</td>
+                <td>{% if is_sent %}{{ req.item.owner.name }}{% else %}{{ req.requester.name }}{% endif %}</td>
+                <td class="rc-muted">
+                    {% if req.offered_item %}Offers: {{ req.offered_item.title }}{% endif %}
+                    {% if req.return_date %}Return by {{ req.return_date|date:"j M Y" }}{% endif %}
+                    {% if not req.offered_item and not req.return_date %}—{% endif %}
+                </td>
+                <td>{% include 'requests/_status.html' with req=req %}</td>
+                <td class="rc-muted">{{ req.created_at|date:"j M Y" }}</td>
+                <td>
+                    <div class="rc-actions">
+                        <a class="btn rc-btn-outline btn-sm" href="{% url 'core:request_detail' req.pk %}">View</a>
+                        {% include 'requests/_actions.html' with req=req actions=req.actions next=request.get_full_path %}
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'components/_pagination.html' with page=page_obj %}
+{% elif status %}
+    {% include 'components/_empty_state.html' with title='No requests with this status' text='Try another status filter.' %}
+{% elif is_sent %}
+    {% url 'core:explore' as explore_url %}
+    {% include 'components/_empty_state.html' with title="You haven't sent any requests yet" text='Find something useful on Explore and send a request.' action_url=explore_url action_label='Explore items' %}
+{% else %}
+    {% include 'components/_empty_state.html' with title='No requests received yet' text='When students request your items, they will appear here.' %}
+{% endif %}
+{% endblock %}

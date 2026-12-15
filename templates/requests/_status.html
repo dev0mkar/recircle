@@ -1,0 +1,8 @@
+{# Request status badge + loan state (lent / overdue). Usage: {% include 'requests/_status.html' with req=req %} #}
+{% if req.is_overdue %}
+    {% include 'components/_status_badge.html' with value='overdue' label='Overdue' %}
+{% elif req.is_active_loan %}
+    {% include 'components/_status_badge.html' with value='lent' label='On loan' %}
+{% else %}
+    {% include 'components/_status_badge.html' with value=req.status label=req.get_status_display %}
+{% endif %}

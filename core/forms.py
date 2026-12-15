@@ -1,3 +1,4 @@
+from datetime import timedelta
 from functools import lru_cache
 
 from django import forms
@@ -10,9 +11,10 @@ from django.contrib.auth.password_validation import (
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import RegexValidator
 from django.db.models import Q
+from django.utils import timezone
 
 from core.models import Category, Item, User
-from core.services import auth_service
+from core.services import auth_service, sharing_service
 from core.validators import validate_item_image
 
 username_validator = RegexValidator(
@@ -285,3 +287,54 @@ class ExploreFilterForm(forms.Form):
         if not hasattr(self, "cleaned_data"):
             self.is_valid()
         return self.cleaned_data.get(name) if name not in self.errors else None
+
+
+# ---------------------------------------------------------------------------
+# Sharing requests
+# ---------------------------------------------------------------------------
+
+class SharingRequestForm(forms.Form):
+    """
+    Item ke sharing_type ke hisaab se fields:
+      donate   -> sirf message
+      exchange -> offered_item (requester ke apne available exchange items)
+      lend     -> return_date
+    Requester, item aur type kabhi POST se nahi liye jaate.
+    """
+
+    message = forms.CharField(
+        required=False, max_length=1000,
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3, "maxlength": 1000,
+                                     "placeholder": "Say hello and suggest when/where to meet on campus."}),
+    )
+
+    def __init__(self, *args, item, requester, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.item = item
+        if item.sharing_type == Item.SharingType.EXCHANGE:
+            self.fields["offered_item"] = forms.ModelChoiceField(
+                queryset=sharing_service.exchange_offer_choices(requester, item),
+                label="Item you offer in exchange",
+                empty_label="Choose one of your exchange listings",
+                widget=forms.Select(attrs={"class": "form-select"}),
+                help_text="Only your own available listings marked 'Exchange' can be offered.",
+            )
+        elif item.sharing_type == Item.SharingType.LEND:
+            today = timezone.localdate()
+            self.fields["return_date"] = forms.DateField(
+                label="Return by",
+                widget=forms.DateInput(attrs={
+                    "class": "form-control", "type": "date",
+                    "min": (today + timedelta(days=1)).isoformat(),
+                    "max": (today + timedelta(days=sharing_service.MAX_LOAN_DAYS)).isoformat(),
+                }),
+                help_text=f"When you will give it back (up to {sharing_service.MAX_LOAN_DAYS} days).",
+            )
+
+    def clean_return_date(self):
+        return_date = self.cleaned_data["return_date"]
+        try:
+            sharing_service.validate_return_date(return_date)
+        except sharing_service.SharingError as error:
+            raise forms.ValidationError(str(error))
+        return return_date
