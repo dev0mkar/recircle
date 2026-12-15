@@ -1,0 +1,64 @@
+{% extends 'layouts/app.html' %}
+{% load rc_tags %}
+
+{% block title %}Profile | ReCircle{% endblock %}
+{% block page_title %}Profile{% endblock %}
+{% block page_lead %}Manage your account details and password.{% endblock %}
+
+{% block app_content %}
+{% with user=request.current_user %}
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Account</h2>
+            <dl class="rc-dash-details">
+                <div><dt>Name</dt><dd>{{ user.name }}</dd></div>
+                <div><dt>Username</dt><dd>@{{ user.username }}</dd></div>
+                <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+                <div><dt>Role</dt><dd>{% if user.is_admin %}Administrator{% else %}Student{% endif %}</dd></div>
+                <div><dt>Joined</dt><dd>{{ user.created_at|date:"j M Y" }}</dd></div>
+            </dl>
+        </div>
+        {% if stats %}
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Sharing statistics</h2>
+            <dl class="rc-dash-details">
+                <div><dt>Items listed</dt><dd>{{ stats.total_items }}</dd></div>
+                <div><dt>Items shared</dt><dd>{{ stats.items_shared }}</dd></div>
+                <div><dt>Items received</dt><dd>{{ stats.items_received }}</dd></div>
+                <div><dt>Requests sent</dt><dd>{{ stats.requests_sent }}</dd></div>
+                <div><dt>Currently lent out</dt><dd>{{ stats.items_lent_out }}</dd></div>
+                <div><dt>Currently borrowed</dt><dd>{{ stats.items_borrowed }}</dd></div>
+            </dl>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-xl-7">
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Edit details</h2>
+            <form method="post" action="{% url 'core:profile' %}" novalidate>
+                {% csrf_token %}
+                {% include 'components/_non_field_errors.html' with form=profile_form %}
+                {% include 'components/_form_field.html' with field=profile_form.name %}
+                {% include 'components/_form_field.html' with field=profile_form.username %}
+                {% include 'components/_form_field.html' with field=profile_form.email %}
+                <button class="btn btn-primary rc-btn" type="submit">Save details</button>
+            </form>
+        </div>
+
+        <div class="rc-panel">
+            <h2 class="rc-panel-title">Change password</h2>
+            <form method="post" action="{% url 'core:password_change' %}" novalidate>
+                {% csrf_token %}
+                {% include 'components/_non_field_errors.html' with form=password_form %}
+                {% include 'components/_form_field.html' with field=password_form.current_password %}
+                {% include 'components/_form_field.html' with field=password_form.new_password %}
+                {% include 'components/_form_field.html' with field=password_form.confirm_new_password %}
+                <button class="btn rc-btn rc-btn-dark" type="submit">Change password</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endwith %}
+{% endblock %}

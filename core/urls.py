@@ -17,6 +17,8 @@ urlpatterns = [
 
     # Student
     path('dashboard/', student.dashboard, name='dashboard'),
+    path('profile/', student.profile, name='profile'),
+    path('profile/password/', student.password_change, name='password_change'),
 
     # My items
     path('my-items/', items.my_items, name='my_items'),

@@ -3,18 +3,107 @@
 {% block title %}Dashboard | ReCircle{% endblock %}
 {% block page_eyebrow %}Student dashboard{% endblock %}
 {% block page_title %}Hi, {{ request.current_user.name }}{% endblock %}
-{% block page_lead %}Your ReCircle account is ready.{% endblock %}
+{% block page_lead %}Here is what is happening with your items and requests.{% endblock %}
+{% block page_actions %}
+    <a class="btn btn-primary rc-btn" href="{% url 'core:item_create' %}">{% include 'components/_icon.html' with name='plus' %}Add item</a>
+    <a class="btn rc-btn-outline" href="{% url 'core:explore' %}">{% include 'components/_icon.html' with name='search' %}Explore</a>
+{% endblock %}
 
 {% block app_content %}
-{% with user=request.current_user %}
-<div class="rc-panel">
-    <h2 class="rc-panel-title">Your account</h2>
-    <dl class="rc-dash-details">
-        <div><dt>Name</dt><dd>{{ user.name }}</dd></div>
-        <div><dt>Username</dt><dd>@{{ user.username }}</dd></div>
-        <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
-        <div><dt>Member since</dt><dd>{{ user.created_at|date:"j M Y" }}</dd></div>
-    </dl>
+<section aria-label="Your statistics" class="rc-stat-grid">
+    <a class="rc-stat text-decoration-none" href="{% url 'core:my_items' %}"><p class="rc-dash-stat-label">Listed items</p><p class="rc-dash-stat-value">{{ stats.total_items }}</p></a>
+    <a class="rc-stat text-decoration-none" href="{% url 'core:my_items' %}?status=available"><p class="rc-dash-stat-label">Available</p><p class="rc-dash-stat-value">{{ stats.available_items }}</p></a>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Successfully shared</p><p class="rc-dash-stat-value">{{ stats.items_shared }}</p></div>
+    <a class="rc-stat text-decoration-none" href="{% url 'core:received_requests' %}?status=pending"><p class="rc-dash-stat-label">Pending requests received</p><p class="rc-dash-stat-value">{{ stats.pending_received }}</p></a>
+    <a class="rc-stat text-decoration-none" href="{% url 'core:sent_requests' %}"><p class="rc-dash-stat-label">Requests sent</p><p class="rc-dash-stat-value">{{ stats.requests_sent }}</p></a>
+    <div class="rc-stat"><p class="rc-dash-stat-label">Lent out / borrowed</p><p class="rc-dash-stat-value">{{ stats.items_lent_out }} / {{ stats.items_borrowed }}</p></div>
+</section>
+
+<section class="rc-panel rc-section-gap" aria-labelledby="active-title">
+    <h2 class="rc-panel-title" id="active-title">Active sharing activity</h2>
+    {% if active_agreements %}
+    <div class="table-responsive">
+        <table class="table rc-table">
+            <thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">With</th><th scope="col">Status</th><th scope="col">Due</th><th scope="col"></th></tr></thead>
+            <tbody>
+            {% for req in active_agreements %}
+                <tr>
+                    <td>{{ req.item.title }}</td>
+                    <td>{{ req.get_sharing_type_display }}</td>
+                    <td>{% if req.requester_id == request.current_user.pk %}{{ req.item.owner.name }}{% else %}{{ req.requester.name }}{% endif %}</td>
+                    <td>{% if req.handed_over_at %}{% include 'requests/_status.html' with req=req %}{% else %}{% include 'components/_status_badge.html' with value='reserved' label='Awaiting handover' %}{% endif %}</td>
+                    <td class="rc-muted">{% if req.return_date %}{{ req.return_date|date:"j M Y" }}{% else %}—{% endif %}</td>
+                    <td><a class="btn rc-btn-outline btn-sm" href="{% url 'core:request_detail' req.pk %}">Open</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="rc-dash-empty">No active agreements. Accepted requests and current loans will appear here.</p>
+    {% endif %}
+</section>
+
+<div class="row g-4 rc-section-gap">
+    <section class="col-xl-6" aria-labelledby="received-title">
+        <div class="rc-panel h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="rc-panel-title mb-0" id="received-title">Recent requests received</h2>
+                <a class="rc-muted" href="{% url 'core:received_requests' %}">View all</a>
+            </div>
+            {% for req in recent_received %}
+                <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-top">
+                    <div><a href="{% url 'core:request_detail' req.pk %}">{{ req.item.title }}</a><div class="rc-muted">from {{ req.requester.name }} · {{ req.created_at|date:"j M" }}</div></div>
+                    {% include 'requests/_status.html' with req=req %}
+                </div>
+            {% empty %}
+                <p class="rc-dash-empty">No requests yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="col-xl-6" aria-labelledby="sent-title">
+        <div class="rc-panel h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="rc-panel-title mb-0" id="sent-title">Recent requests sent</h2>
+                <a class="rc-muted" href="{% url 'core:sent_requests' %}">View all</a>
+            </div>
+            {% for req in recent_sent %}
+                <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-top">
+                    <div><a href="{% url 'core:request_detail' req.pk %}">{{ req.item.title }}</a><div class="rc-muted">to {{ req.item.owner.name }} · {{ req.created_at|date:"j M" }}</div></div>
+                    {% include 'requests/_status.html' with req=req %}
+                </div>
+            {% empty %}
+                <p class="rc-dash-empty">You haven't requested anything yet. <a href="{% url 'core:explore' %}">Explore items</a></p>
+            {% endfor %}
+        </div>
+    </section>
 </div>
-{% endwith %}
+
+<section class="rc-panel rc-section-gap" aria-labelledby="listings-title">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="rc-panel-title mb-0" id="listings-title">Recent listings</h2>
+        <a class="rc-muted" href="{% url 'core:my_items' %}">View all</a>
+    </div>
+    {% if recent_items %}
+    <div class="rc-item-grid">
+        {% for item in recent_items %}
+        <article class="rc-item-card">
+            {% include 'components/_item_image.html' with item=item css='rc-item-card-img' %}
+            <div class="rc-item-card-body">
+                <p class="rc-item-card-meta">{{ item.category.name }}</p>
+                <h3 class="rc-item-card-title">{{ item.title }}</h3>
+                <div class="rc-badge-row">
+                    <span class="rc-badge rc-badge--type">{{ item.get_sharing_type_display }}</span>
+                    {% include 'components/_status_badge.html' with value=item.status label=item.get_status_display %}
+                </div>
+                <a class="btn rc-btn-outline btn-sm" href="{% url 'core:item_detail' item.pk %}">View</a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+        {% url 'core:item_create' as add_url %}
+        {% include 'components/_empty_state.html' with title="You haven't listed anything yet" text='List a book, calculator or other resource another student could use.' action_url=add_url action_label='Add your first item' %}
+    {% endif %}
+</section>
 {% endblock %}

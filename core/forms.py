@@ -3,6 +3,7 @@ from functools import lru_cache
 
 from django import forms
 from django.conf import settings
+from django.contrib.auth.hashers import check_password
 from django.contrib.auth.password_validation import (
     UserAttributeSimilarityValidator,
     get_password_validators,
@@ -338,3 +339,90 @@ class SharingRequestForm(forms.Form):
         except sharing_service.SharingError as error:
             raise forms.ValidationError(str(error))
         return return_date
+
+
+# ---------------------------------------------------------------------------
+# Student profile
+# ---------------------------------------------------------------------------
+
+class ProfileForm(forms.ModelForm):
+    """
+    Sirf name, username, email. is_admin / is_active / password_hash form
+    mein nahi hain, isliye user apne privileges khud nahi badal sakta.
+    """
+
+    username = forms.CharField(min_length=3, max_length=30, validators=[username_validator])
+
+    class Meta:
+        model = User
+        fields = ["name", "username", "email"]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control", "maxlength": 150, "autocomplete": "name"}),
+            "email": forms.EmailInput(attrs={"class": "form-control", "autocomplete": "email"}),
+        }
+        labels = {"name": "Full name"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.update({
+            "class": "form-control", "autocomplete": "username", "autocapitalize": "none", "spellcheck": "false",
+        })
+
+    def clean_name(self):
+        name = " ".join(self.cleaned_data["name"].split())
+        if len(name) < 2:
+            raise forms.ValidationError("Please enter your full name.")
+        return name
+
+    def clean_username(self):
+        username = self.cleaned_data["username"]
+        if User.objects.filter(username__iexact=username).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("That username is already taken.")
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].lower()
+        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("An account with this email already exists.")
+        return email
+
+
+class PasswordChangeForm(forms.Form):
+    current_password = forms.CharField(
+        strip=False, max_length=128,
+        widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "current-password"}),
+    )
+    new_password = forms.CharField(
+        strip=False, max_length=128,
+        widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
+        help_text="At least 8 characters. Not too common, not only numbers, not similar to your name or email.",
+    )
+    confirm_new_password = forms.CharField(
+        strip=False, max_length=128, label="Confirm new password",
+        widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_current_password(self):
+        current = self.cleaned_data["current_password"]
+        if not check_password(current, self.user.password_hash):
+            raise forms.ValidationError("Your current password is incorrect.")
+        return current
+
+    def clean(self):
+        cleaned = super().clean()
+        new = cleaned.get("new_password")
+        confirm = cleaned.get("confirm_new_password")
+        if new and confirm and new != confirm:
+            self.add_error("confirm_new_password", "Passwords do not match.")
+        if new and cleaned.get("current_password") and new == cleaned["current_password"]:
+            self.add_error("new_password", "Choose a password different from your current one.")
+        if new:
+            try:
+                validate_password(new, user=self.user, password_validators=_password_validators())
+            except forms.ValidationError as error:
+                self.add_error("new_password", error)
+        return cleaned

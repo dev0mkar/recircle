@@ -16,6 +16,7 @@
         <li><a class="rc-side-link{% if url_name == 'sent_requests' %} active{% endif %}" href="{% url 'core:sent_requests' %}">{% include 'components/_icon.html' with name='send' %}My requests</a></li>
         <li><a class="rc-side-link{% if url_name == 'received_requests' %} active{% endif %}" href="{% url 'core:received_requests' %}">{% include 'components/_icon.html' with name='inbox' %}Received requests</a></li>
         {% endif %}
+        <li><a class="rc-side-link{% if url_name == 'profile' or url_name == 'password_change' %} active{% endif %}" href="{% url 'core:profile' %}">{% include 'components/_icon.html' with name='user' %}Profile</a></li>
         <li>
             <form method="post" action="{% url 'core:logout' %}" class="m-0">
                 {% csrf_token %}

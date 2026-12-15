@@ -14,11 +14,23 @@ from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.middleware.csrf import rotate_token
+from django.utils.crypto import constant_time_compare, salted_hmac
 
 from core.models import User
 
 # Session ke andar logged-in user ki id isi key par save hoti hai.
 SESSION_USER_KEY = "rc_user_id"
+
+# Password hash se bana HMAC bhi session mein rakhte hain. Password badle to
+# ye value badal jaati hai, aur purane (dusre device ke) sessions apne aap
+# invalid ho jaate hain. Django ka built-in auth bhi yahi technique use karta hai.
+SESSION_HASH_KEY = "rc_auth_hash"
+
+
+def session_auth_hash(user):
+    return salted_hmac(
+        "recircle.session_auth_hash", user.password_hash, algorithm="sha256",
+    ).hexdigest()
 
 
 # ---------------------------------------------------------------------------
@@ -165,7 +177,22 @@ def login_user(request, user):
     request.session.cycle_key()
     rotate_token(request)
     request.session[SESSION_USER_KEY] = user.pk
+    request.session[SESSION_HASH_KEY] = session_auth_hash(user)
     request.current_user = user
+
+
+def change_password(request, user, new_password):
+    """
+    Naya password hash karke save karta hai. Current session ki key badalti
+    hai (fixation se bachav) aur naya auth hash save hota hai, isliye ye
+    session chalta rehta hai lekin baaki saare sessions logout ho jaate hain.
+    """
+    user.password_hash = make_password(new_password)
+    user.save(update_fields=["password_hash", "updated_at"])
+    request.session.cycle_key()
+    rotate_token(request)
+    request.session[SESSION_HASH_KEY] = session_auth_hash(user)
+    clear_failed_logins(user)
 
 
 def logout_user(request):
@@ -184,4 +211,12 @@ def get_session_user(request):
     if user is None:
         # Account delete ya deactivate ho gaya: purana login khatam.
         request.session.flush()
+        return None
+
+    # Password badal gaya (ya session purane version ka hai jismein hash
+    # nahi tha): dobara login karwao.
+    stored_hash = request.session.get(SESSION_HASH_KEY, "")
+    if not constant_time_compare(stored_hash, session_auth_hash(user)):
+        request.session.flush()
+        return None
     return user
