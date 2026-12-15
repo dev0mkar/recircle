@@ -826,3 +826,27 @@ body {
         transform: none;
     }
 }
+
+/* ==========================================================================
+   Flash messages (login / logout / register ke baad)
+   ========================================================================== */
+
+.rc-messages {
+    padding-top: 1.25rem;
+}
+
+.rc-message {
+    margin: 0 0 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    color: var(--color-text);
+    background-color: var(--color-peach);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.rc-message.is-error {
+    color: #8A2E1F;
+    background-color: #FDE2DC;
+    border-color: rgba(214, 120, 100, 0.45);
+}

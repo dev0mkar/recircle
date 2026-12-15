@@ -44,6 +44,19 @@
                             <!-- PLACEHOLDER: Explore page abhi bana nahi hai -->
                             <a class="nav-link rc-nav-link" href="#" data-placeholder="explore">Explore</a>
                         </li>
+                        {% if request.current_user %}
+                        <li class="nav-item">
+                            <a class="nav-link rc-nav-link {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+                               href="{% url 'core:dashboard' %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <!-- Logout hamesha POST + CSRF se hota hai, GET link se nahi -->
+                            <form method="post" action="{% url 'core:logout' %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-secondary rc-btn-outline mt-2 mt-lg-0">Logout</button>
+                            </form>
+                        </li>
+                        {% else %}
                         <li class="nav-item">
                             <a class="btn btn-outline-secondary rc-btn-outline mt-2 mt-lg-0" href="{% url 'core:login' %}">Login</a>
                         </li>
@@ -57,6 +70,7 @@
                                 </svg>
                             </a>
                         </li>
+                        {% endif %}
                     </ul>
                 </div>
 
@@ -66,6 +80,15 @@
     {% endblock %}
 
     <main>
+        {% block messages %}
+            {% if messages %}
+            <div class="container rc-messages">
+                {% for message in messages %}
+                    <p class="rc-message{% if message.tags %} is-{{ message.tags }}{% endif %}" role="status">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endblock %}
         {% block content %}
         {% endblock %}
     </main>
@@ -99,8 +122,12 @@
                 <nav class="col-6 col-lg-3" aria-labelledby="rc-footer-community">
                     <h2 id="rc-footer-community" class="rc-footer-title">Community</h2>
                     <ul class="list-unstyled rc-footer-links">
+                        {% if request.current_user %}
+                        <li><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                        {% else %}
                         <li><a href="{% url 'core:register' %}">Join ReCircle</a></li>
                         <li><a href="{% url 'core:login' %}">Login</a></li>
+                        {% endif %}
                     </ul>
                 </nav>
 

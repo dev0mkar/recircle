@@ -1,0 +1,5 @@
+{% comment %}
+    Ek field ka pehla validation error. Usage:
+    {% include 'auth/_field_error.html' with field=form.email id='reg-email-error' %}
+{% endcomment %}
+{% if field.errors %}<p class="rc-field-error" id="{{ id }}">{{ field.errors.0 }}</p>{% endif %}

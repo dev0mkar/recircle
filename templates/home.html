@@ -275,8 +275,10 @@
                             Together, we can build a campus that shares more and wastes less.
                         </p>
 
-                        <a class="btn rc-btn rc-btn-dark" href="{% url 'core:register' %}">
-                            Become a member
+                        {# Logged-in user ko register ki jagah dashboard ka rasta #}
+                        <a class="btn rc-btn rc-btn-dark"
+                           href="{% if request.current_user %}{% url 'core:dashboard' %}{% else %}{% url 'core:register' %}{% endif %}">
+                            {% if request.current_user %}Go to dashboard{% else %}Become a member{% endif %}
                             <svg class="rc-btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                  viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"
                                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">

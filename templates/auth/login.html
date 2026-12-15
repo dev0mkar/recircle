@@ -12,21 +12,22 @@
                 <div class="rc-auth-form-wrap">
                     <h1 id="rc-login-title" class="rc-auth-title">Login</h1>
 
-                    {% if notice %}
-                        <p class="rc-auth-notice" role="status">{{ notice }}</p>
-                    {% endif %}
+                    {% include 'auth/_form_alerts.html' %}
 
                     <form class="rc-auth-form" method="post" action="{% url 'core:login' %}">
                         {% csrf_token %}
+                        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 
                         <div class="rc-field">
                             <label class="rc-label" for="login-identifier">Username or email</label>
                             <div class="rc-input-wrap">
                                 {% include 'auth/_field_icon.html' with icon='user' %}
                                 <input class="form-control rc-input" type="text" id="login-identifier" name="identifier"
-                                       value="{{ identifier|default:'' }}" placeholder="name@college.edu"
-                                       autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                                       value="{{ form.identifier.value|default:'' }}" placeholder="name@college.edu"
+                                       autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required
+                                       {% if form.identifier.errors %}aria-invalid="true" aria-describedby="login-identifier-error"{% endif %}>
                             </div>
+                            {% include 'auth/_field_error.html' with field=form.identifier id='login-identifier-error' %}
                         </div>
 
                         <div class="rc-field">
@@ -34,12 +35,14 @@
                             <div class="rc-input-wrap rc-password">
                                 {% include 'auth/_field_icon.html' with icon='lock' %}
                                 <input class="form-control rc-input" type="password" id="login-password" name="password"
-                                       placeholder="Your password" autocomplete="current-password" required>
+                                       placeholder="Your password" autocomplete="current-password" maxlength="128" required
+                                       {% if form.password.errors %}aria-invalid="true" aria-describedby="login-password-error"{% endif %}>
                                 <button type="button" class="rc-password-toggle" data-rc-password-toggle
                                         aria-controls="login-password" aria-pressed="false" aria-label="Show password">
                                     {% include 'auth/_eye_icons.html' %}
                                 </button>
                             </div>
+                            {% include 'auth/_field_error.html' with field=form.password id='login-password-error' %}
                         </div>
 
                         <button type="submit" class="btn btn-primary rc-btn rc-auth-submit">Login</button>

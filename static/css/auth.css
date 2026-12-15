@@ -80,6 +80,24 @@
     border-radius: 12px;
 }
 
+/* Server se aaye errors (galat password, duplicate email, ...) */
+.rc-auth-notice.is-error {
+    color: #8A2E1F;
+    background-color: rgba(253, 226, 220, 0.7);
+    border-color: rgba(214, 120, 100, 0.45);
+}
+
+.rc-field-error {
+    margin: 0.375rem 0 0;
+    padding-left: 0.125rem;
+    font-size: 0.8125rem;
+    color: #A33A26;
+}
+
+.rc-input.form-control[aria-invalid="true"] {
+    border-color: rgba(196, 85, 62, 0.7);
+}
+
 /* ---------- Fields: glass sirf har input par ---------- */
 
 .rc-auth-form .rc-field {

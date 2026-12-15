@@ -1,0 +1,7 @@
+{% comment %} Flash messages + form-level (non-field) errors for auth pages. {% endcomment %}
+{% for message in messages %}
+    <p class="rc-auth-notice{% if message.tags %} is-{{ message.tags }}{% endif %}" role="status">{{ message }}</p>
+{% endfor %}
+{% for error in form.non_field_errors %}
+    <p class="rc-auth-notice is-error" role="alert">{{ error }}</p>
+{% endfor %}

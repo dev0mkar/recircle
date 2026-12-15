@@ -19,9 +19,7 @@
                 <div class="rc-auth-form-wrap">
                     <h1 id="rc-register-title" class="rc-auth-title">Register</h1>
 
-                    {% if notice %}
-                        <p class="rc-auth-notice" role="status">{{ notice }}</p>
-                    {% endif %}
+                    {% include 'auth/_form_alerts.html' %}
 
                     <form class="rc-auth-form" method="post" action="{% url 'core:register' %}">
                         {% csrf_token %}
@@ -30,10 +28,12 @@
                             <label class="rc-label" for="reg-name">Full name</label>
                             <div class="rc-input-wrap">
                                 {% include 'auth/_field_icon.html' with icon='user' %}
-                                <input class="form-control rc-input" type="text" id="reg-name" name="full_name"
-                                       value="{{ full_name|default:'' }}" placeholder="Your full name"
-                                       autocomplete="name" maxlength="150" required>
+                                <input class="form-control rc-input" type="text" id="reg-name" name="name"
+                                       value="{{ form.name.value|default:'' }}" placeholder="Your full name"
+                                       autocomplete="name" maxlength="150" required
+                                       {% if form.name.errors %}aria-invalid="true" aria-describedby="reg-name-error"{% endif %}>
                             </div>
+                            {% include 'auth/_field_error.html' with field=form.name id='reg-name-error' %}
                         </div>
 
                         <div class="rc-field">
@@ -41,9 +41,11 @@
                             <div class="rc-input-wrap">
                                 {% include 'auth/_field_icon.html' with icon='at' %}
                                 <input class="form-control rc-input" type="text" id="reg-username" name="username"
-                                       value="{{ username|default:'' }}" placeholder="username"
-                                       autocomplete="username" maxlength="100" autocapitalize="none" spellcheck="false" required>
+                                       value="{{ form.username.value|default:'' }}" placeholder="username"
+                                       autocomplete="username" minlength="3" maxlength="30" autocapitalize="none" spellcheck="false" required
+                                       {% if form.username.errors %}aria-invalid="true" aria-describedby="reg-username-error"{% endif %}>
                             </div>
+                            {% include 'auth/_field_error.html' with field=form.username id='reg-username-error' %}
                         </div>
 
                         <div class="rc-field">
@@ -51,9 +53,11 @@
                             <div class="rc-input-wrap">
                                 {% include 'auth/_field_icon.html' with icon='mail' %}
                                 <input class="form-control rc-input" type="email" id="reg-email" name="email"
-                                       value="{{ email|default:'' }}" placeholder="name@college.edu"
-                                       autocomplete="email" maxlength="254" required>
+                                       value="{{ form.email.value|default:'' }}" placeholder="name@college.edu"
+                                       autocomplete="email" maxlength="254" required
+                                       {% if form.email.errors %}aria-invalid="true" aria-describedby="reg-email-error"{% endif %}>
                             </div>
+                            {% include 'auth/_field_error.html' with field=form.email id='reg-email-error' %}
                         </div>
 
                         <div class="rc-field">
@@ -61,26 +65,30 @@
                             <div class="rc-input-wrap rc-password">
                                 {% include 'auth/_field_icon.html' with icon='lock' %}
                                 <input class="form-control rc-input" type="password" id="reg-password" name="password"
-                                       placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                                       placeholder="At least 8 characters" autocomplete="new-password" minlength="8" maxlength="128" required
+                                       {% if form.password.errors %}aria-invalid="true" aria-describedby="reg-password-error"{% endif %}>
                                 <button type="button" class="rc-password-toggle" data-rc-password-toggle
                                         aria-controls="reg-password" aria-pressed="false" aria-label="Show password">
                                     {% include 'auth/_eye_icons.html' %}
                                 </button>
                             </div>
+                            {% include 'auth/_field_error.html' with field=form.password id='reg-password-error' %}
                         </div>
 
                         <div class="rc-field">
                             <label class="rc-label" for="reg-password-confirm">Confirm password</label>
                             <div class="rc-input-wrap rc-password">
                                 {% include 'auth/_field_icon.html' with icon='lock' %}
-                                <input class="form-control rc-input" type="password" id="reg-password-confirm" name="password_confirm"
-                                       placeholder="Repeat password" autocomplete="new-password" minlength="8"
-                                       data-rc-match="reg-password" required>
+                                <input class="form-control rc-input" type="password" id="reg-password-confirm" name="confirm_password"
+                                       placeholder="Repeat password" autocomplete="new-password" minlength="8" maxlength="128"
+                                       data-rc-match="reg-password" required
+                                       {% if form.confirm_password.errors %}aria-invalid="true" aria-describedby="reg-password-confirm-error"{% endif %}>
                                 <button type="button" class="rc-password-toggle" data-rc-password-toggle
                                         aria-controls="reg-password-confirm" aria-pressed="false" aria-label="Show confirm password">
                                     {% include 'auth/_eye_icons.html' %}
                                 </button>
                             </div>
+                            {% include 'auth/_field_error.html' with field=form.confirm_password id='reg-password-confirm-error' %}
                         </div>
 
                         <button type="submit" class="btn rc-btn rc-btn-dark rc-auth-submit">Create account</button>
