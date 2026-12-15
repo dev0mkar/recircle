@@ -1,0 +1,21 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}{% if category %}Edit category{% else %}Add category{% endif %} | ReCircle Admin{% endblock %}
+{% block page_eyebrow %}Admin · Categories{% endblock %}
+{% block page_title %}{% if category %}Edit "{{ category.name }}"{% else %}Add category{% endif %}{% endblock %}
+
+{% block app_content %}
+<div class="rc-panel rc-form-panel">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'components/_non_field_errors.html' %}
+        {% include 'components/_form_field.html' with field=form.name %}
+        {% include 'components/_form_field.html' with field=form.description %}
+        {% include 'components/_form_field.html' with field=form.is_active %}
+        <div class="rc-form-actions">
+            <button class="btn btn-primary rc-btn" type="submit">{% if category %}Save changes{% else %}Create category{% endif %}</button>
+            <a class="btn rc-btn-outline" href="{% url 'core:admin_categories' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

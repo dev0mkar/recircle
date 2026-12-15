@@ -1,0 +1,65 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}Categories | ReCircle Admin{% endblock %}
+{% block page_eyebrow %}Admin{% endblock %}
+{% block page_title %}Categories{% endblock %}
+{% block page_lead %}Inactive categories stay on existing items but cannot be chosen for new listings.{% endblock %}
+{% block page_actions %}
+    <a class="btn btn-primary rc-btn" href="{% url 'core:admin_category_create' %}">{% include 'components/_icon.html' with name='plus' %}Add category</a>
+{% endblock %}
+
+{% block app_content %}
+<form class="rc-filter-bar" method="get" role="search" aria-label="Filter categories">
+    <div class="rc-filter-search">
+        <label for="cat-q">Search</label>
+        <input class="form-control" type="search" id="cat-q" name="q" value="{{ query }}" placeholder="Name or description" maxlength="100">
+    </div>
+    <div>
+        <label for="cat-status">Status</label>
+        <select class="form-select" id="cat-status" name="status" data-autosubmit>
+            <option value="">All</option>
+            <option value="active"{% if status == 'active' %} selected{% endif %}>Active</option>
+            <option value="inactive"{% if status == 'inactive' %} selected{% endif %}>Inactive</option>
+        </select>
+    </div>
+    <div class="rc-filter-buttons">
+        <button class="btn btn-primary rc-btn" type="submit">Apply</button>
+        <a class="btn rc-btn-outline" href="{% url 'core:admin_categories' %}">Clear</a>
+    </div>
+</form>
+
+{% if page_obj.object_list %}
+<div class="rc-table-wrap">
+    <table class="table rc-table">
+        <thead>
+            <tr><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Items</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for category in page_obj %}
+            <tr>
+                <td><strong>{{ category.name }}</strong></td>
+                <td class="rc-muted">{{ category.description|default:"—"|truncatechars:80 }}</td>
+                <td>{{ category.item_count }}</td>
+                <td>
+                    {% if category.is_active %}{% include 'components/_status_badge.html' with value='active' label='Active' %}
+                    {% else %}{% include 'components/_status_badge.html' with value='inactive' label='Inactive' %}{% endif %}
+                </td>
+                <td>
+                    <div class="rc-actions">
+                        <a class="btn rc-btn-outline btn-sm" href="{% url 'core:admin_category_edit' category.pk %}">Edit</a>
+                        <form method="post" action="{% url 'core:admin_category_toggle' category.pk %}">
+                            {% csrf_token %}
+                            <button class="btn rc-btn-outline btn-sm" type="submit">{% if category.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'components/_pagination.html' with page=page_obj %}
+{% else %}
+    {% include 'components/_empty_state.html' with title='No categories found' text='Try a different search or clear the filters.' %}
+{% endif %}
+{% endblock %}

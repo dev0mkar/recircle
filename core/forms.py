@@ -9,7 +9,7 @@ from django.contrib.auth.password_validation import (
 )
 from django.core.validators import RegexValidator
 
-from core.models import User
+from core.models import Category, User
 from core.services import auth_service
 
 username_validator = RegexValidator(
@@ -147,3 +147,35 @@ class LoginForm(forms.Form):
             self.user = user
 
         return cleaned
+
+
+# ---------------------------------------------------------------------------
+# Admin: categories
+# ---------------------------------------------------------------------------
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["name", "description", "is_active"]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control", "maxlength": 60}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 3, "maxlength": 500}),
+            "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
+        labels = {"is_active": "Active (students can choose this category)"}
+
+    def clean_name(self):
+        name = " ".join(self.cleaned_data["name"].split())
+        if len(name) < 2:
+            raise forms.ValidationError("Category name must be at least 2 characters.")
+        # Database UNIQUE case-sensitive ho sakta hai; "books" aur "Books" ko
+        # duplicate maante hain. Edit ke time apni hi row ko ignore karo.
+        duplicates = Category.objects.filter(name__iexact=name)
+        if self.instance.pk:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise forms.ValidationError("A category with this name already exists.")
+        return name
+
+    def clean_description(self):
+        return self.cleaned_data["description"].strip()[:500]
